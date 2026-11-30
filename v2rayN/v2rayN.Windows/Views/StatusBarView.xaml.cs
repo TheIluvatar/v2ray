@@ -9,6 +9,35 @@ public partial class StatusBarView
     public StatusBarView()
     {
         InitializeComponent();
+        popAppRouting.Opened += (_, _) =>
+        {
+            ViewModel?.LoadAppEntries();
+            var mode = ViewModel?.AppRoutingMode ?? 0;
+            rbAllApps.IsChecked = mode == 0;
+            rbOnlySelected.IsChecked = mode == 1;
+            rbAllExcept.IsChecked = mode == 2;
+        };
+        popAppRouting.Closed += async (_, _) =>
+        {
+            btnAppRouting.IsChecked = false;
+            if (ViewModel == null)
+            {
+                return;
+            }
+            ViewModel.AppRoutingMode = rbOnlySelected.IsChecked == true ? 1 : rbAllExcept.IsChecked == true ? 2 : 0;
+            await ViewModel.ApplyAppRoutingAsync();
+        };
+        btnAddApp.Click += (_, _) =>
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Apps (*.exe)|*.exe", Title = "Choose an app" };
+            // Keep the flyout open while the file picker is up.
+            popAppRouting.StaysOpen = true;
+            if (dlg.ShowDialog() == true)
+            {
+                ViewModel?.AddApp(dlg.FileName);
+            }
+            popAppRouting.StaysOpen = false;
+        };
         _config = ConfigTextHandler.Config;
 
         menuExit.Click += menuExit_Click;
@@ -40,6 +69,10 @@ public partial class StatusBarView
 
             //status bar
             this.BindCommand(ViewModel, vm => vm.ShowWindowCmd, v => v.menuOpenApp).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.KillSwitchOn, v => v.togKillSwitch.IsChecked).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.AppRoutingLabel, v => v.txtAppRouting.Text).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.AppSearchText, v => v.txtAppSearch.Text).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.VisibleAppEntries, v => v.lstApps.ItemsSource).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.ConnectToggleCmd, v => v.menuConnectToggle).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.ConnectMenuHeader, v => v.menuConnectToggle.Header).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.ConnectionInfoDisplay, v => v.txtConnectionInfo.Text).DisposeWith(disposables);

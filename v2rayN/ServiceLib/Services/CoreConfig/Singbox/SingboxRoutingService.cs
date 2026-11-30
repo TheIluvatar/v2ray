@@ -258,12 +258,16 @@ public partial class CoreConfigSingboxService
             }
 
             var ipRules = new List<RulesItem>();
+            if (AppRoutingRules.Before(_config) is { } appBefore)
+            {
+                GenRoutingUserRule(appBefore);
+            }
             if (routing != null)
             {
                 var rules = JsonUtils.Deserialize<List<RulesItem>>(routing.RuleSet);
                 foreach (var item1 in rules ?? [])
                 {
-                    if (!item1.Enabled)
+                    if (!item1.Enabled || AppRoutingRules.SkipUserProxyRule(_config, item1))
                     {
                         continue;
                     }
@@ -288,6 +292,11 @@ public partial class CoreConfigSingboxService
                 {
                     GenRoutingUserRule(item2);
                 }
+            }
+            if (AppRoutingRules.After(_config) is { } appAfter)
+            {
+                GenRoutingUserRule(appAfter);
+                _coreConfig.route.final = Global.DirectTag; // everything not selected goes direct
             }
         }
         catch (Exception ex)

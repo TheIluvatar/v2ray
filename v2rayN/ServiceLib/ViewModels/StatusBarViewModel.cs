@@ -96,6 +96,122 @@ public partial class StatusBarViewModel : MyReactiveObject
     [Reactive]
     public partial bool BlIsNonWindows { get; set; }
 
+    #region Apps routing (footer flyout)
+
+    /// <summary>0 all apps, 1 only selected apps, 2 all except selected.</summary>
+    [Reactive]
+    public partial int AppRoutingMode { get; set; }
+
+    [Reactive]
+    public partial string AppRoutingLabel { get; set; }
+
+    [Reactive]
+    public partial string AppSearchText { get; set; }
+
+    public BulkObservableCollection<AppRoutingEntry> AppEntries { get; } = [];
+
+    public List<AppRoutingEntry> VisibleAppEntries =>
+        AppSearchText.IsNullOrEmpty()
+            ? [.. AppEntries]
+            : [.. AppEntries.Where(a => a.Title.Contains(AppSearchText, StringComparison.OrdinalIgnoreCase)
+                                     || a.Name.Contains(AppSearchText, StringComparison.OrdinalIgnoreCase))];
+
+    /// <summary>Fill the list: saved apps first, then apps that currently have a window open.</summary>
+    public void LoadAppEntries()
+    {
+        var saved = new HashSet<string>(_config.TunModeItem.AppRoutingApps ?? [], StringComparer.OrdinalIgnoreCase);
+        var entries = saved.Select(n => new AppRoutingEntry { Name = n, Title = TitleFor(n), IsSelected = true }).ToList();
+        try
+        {
+            foreach (var p in Process.GetProcesses())
+            {
+                try
+                {
+                    if (p.MainWindowHandle == nint.Zero || p.Id == Environment.ProcessId)
+                    {
+                        continue;
+                    }
+                    var exe = p.ProcessName + (Utils.IsWindows() ? ".exe" : "");
+                    if (entries.Any(e => e.Name.Equals(exe, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        continue;
+                    }
+                    var title = p.MainModule?.FileVersionInfo.FileDescription;
+                    entries.Add(new AppRoutingEntry { Name = exe, Title = title.IsNullOrEmpty() ? p.ProcessName : title!, IsSelected = false });
+                }
+                catch
+                {
+                    // access denied for some system processes
+                }
+                finally
+                {
+                    p.Dispose();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog("AppsRouting", ex);
+        }
+        AppEntries.ReplaceRange([.. entries.OrderByDescending(e => e.IsSelected).ThenBy(e => e.Title)]);
+        AppRoutingMode = _config.TunModeItem.AppRoutingMode;
+        this.RaisePropertyChanged(nameof(VisibleAppEntries));
+    }
+
+    public void AddApp(string exePath)
+    {
+        var name = Path.GetFileName(exePath);
+        if (name.IsNullOrEmpty())
+        {
+            return;
+        }
+        var existing = AppEntries.FirstOrDefault(e => e.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        if (existing != null)
+        {
+            existing.IsSelected = true;
+        }
+        else
+        {
+            string title;
+            try { title = FileVersionInfo.GetVersionInfo(exePath).FileDescription ?? string.Empty; }
+            catch { title = string.Empty; }
+            AppEntries.Insert(0, new AppRoutingEntry { Name = name, Title = title.IsNullOrEmpty() ? Path.GetFileNameWithoutExtension(name) : title, IsSelected = true });
+        }
+        this.RaisePropertyChanged(nameof(VisibleAppEntries));
+    }
+
+    /// <summary>Save the flyout and, if connected, restart the core so the new rules apply.</summary>
+    public async Task ApplyAppRoutingAsync()
+    {
+        _config.TunModeItem.AppRoutingMode = AppRoutingMode;
+        _config.TunModeItem.AppRoutingApps = [.. AppEntries.Where(e => e.IsSelected).Select(e => e.Name)];
+        await ConfigTextHandler.SaveConfig();
+        UpdateAppRoutingLabel();
+        if (SysProxyHandler.Engaged)
+        {
+            ReloadRequested.Publish();
+        }
+    }
+
+    private void UpdateAppRoutingLabel()
+    {
+        var n = _config.TunModeItem.AppRoutingApps?.Count ?? 0;
+        AppRoutingLabel = _config.TunModeItem.AppRoutingMode switch
+        {
+            AppRoutingRules.OnlySelected when n > 0 => $"Apps: {n} use VPN",
+            AppRoutingRules.AllExceptSelected when n > 0 => $"Apps: {n} bypass VPN",
+            _ => "Apps: all use VPN",
+        };
+    }
+
+    private static string TitleFor(string exe) => Path.GetFileNameWithoutExtension(exe);
+
+    #endregion Apps routing (footer flyout)
+
+    /// <summary>Footer kill switch toggle.</summary>
+    [Reactive]
+    public partial bool KillSwitchOn { get; set; }
+
     /// <summary>Footer: "Not connected" / "Checking…" / "185.12.4.9 · Germany".</summary>
     [Reactive]
     public partial string ConnectionInfoDisplay { get; set; }
@@ -159,6 +275,29 @@ public partial class StatusBarViewModel : MyReactiveObject
         {
             ConnectionInfoDisplay = "Not connected";
         ConnectMenuHeader = "Connect";
+        AppSearchText = string.Empty;
+        UpdateAppRoutingLabel();
+        this.WhenAnyValue(x => x.AppSearchText).Subscribe(_ => this.RaisePropertyChanged(nameof(VisibleAppEntries)));
+        KillSwitchOn = _config.TunModeItem.KillSwitch;
+        this.WhenAnyValue(x => x.KillSwitchOn)
+            .Skip(1)
+            .SubscribeAsync(async on =>
+            {
+                _config.TunModeItem.KillSwitch = on;
+                await ConfigTextHandler.SaveConfig();
+                if (!SysProxyHandler.Engaged)
+                {
+                    return; // applies on the next Connect
+                }
+                if (on)
+                {
+                    await KillSwitchHandler.EngageAsync(_config);
+                }
+                else
+                {
+                    await KillSwitchHandler.ReleaseAsync();
+                }
+            });
             WarningDisplay = string.Empty;
             BlHasWarning = false;
             RunningInfoDisplay = string.Empty;
@@ -235,6 +374,29 @@ public partial class StatusBarViewModel : MyReactiveObject
         SelectedRouting = new();
         ConnectionInfoDisplay = "Not connected";
         ConnectMenuHeader = "Connect";
+        AppSearchText = string.Empty;
+        UpdateAppRoutingLabel();
+        this.WhenAnyValue(x => x.AppSearchText).Subscribe(_ => this.RaisePropertyChanged(nameof(VisibleAppEntries)));
+        KillSwitchOn = _config.TunModeItem.KillSwitch;
+        this.WhenAnyValue(x => x.KillSwitchOn)
+            .Skip(1)
+            .SubscribeAsync(async on =>
+            {
+                _config.TunModeItem.KillSwitch = on;
+                await ConfigTextHandler.SaveConfig();
+                if (!SysProxyHandler.Engaged)
+                {
+                    return; // applies on the next Connect
+                }
+                if (on)
+                {
+                    await KillSwitchHandler.EngageAsync(_config);
+                }
+                else
+                {
+                    await KillSwitchHandler.ReleaseAsync();
+                }
+            });
         WarningDisplay = string.Empty;
         RunningServerToolTipText = GetRunningServerToolTipText("-");
         BlSystemProxyPacVisible = Utils.IsWindows();

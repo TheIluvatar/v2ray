@@ -37,7 +37,7 @@ public partial class App
 
         if (!AppManager.Instance.InitApp())
         {
-            UI.Show($"Loading GUI configuration file is abnormal,please restart the application{Environment.NewLine}加载GUI配置文件异常,请重启应用");
+            UI.Show("Couldn't load the settings file. Please restart the app.");
             Environment.Exit(0);
             return;
         }
@@ -52,6 +52,13 @@ public partial class App
 
         base.OnStartup(e);
         DesignTokens.Apply(false);
+
+        // Tun is automatic: whenever we're connected, every app goes through it (the app runs elevated).
+        var cfg = ConfigState.Instance.Current;
+        if (cfg != null && Utils.IsAdministrator() && !cfg.TunModeItem.EnableTun)
+        {
+            cfg.TunModeItem.EnableTun = true;
+        }
 
         var mainWindowViewModel = new MainWindowViewModel();
         var viewFor = SimpleViewLocator.Instance.ResolveView(mainWindowViewModel);
@@ -86,6 +93,7 @@ public partial class App
         Logging.SaveLog("OnExit");
         // Last line of defence: never leave Windows pointing at a proxy that is about to die.
         SysProxySnapshot.Restore();
+        KillSwitchHandler.ReleaseAsync().GetAwaiter().GetResult();
         base.OnExit(e);
         Process.GetCurrentProcess().Kill();
     }

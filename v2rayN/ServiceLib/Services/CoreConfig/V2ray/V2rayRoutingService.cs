@@ -46,10 +46,14 @@ public partial class CoreConfigV2rayService
                     {
                         _coreConfig.routing.domainStrategy = routing.DomainStrategy;
                     }
+                    if (AppRoutingRules.Before(_config) is { } appBefore)
+                    {
+                        GenRoutingUserRule(JsonUtils.Deserialize<RulesItem4Ray>(JsonUtils.Serialize(appBefore)));
+                    }
                     var rules = JsonUtils.Deserialize<List<RulesItem>>(routing.RuleSet);
                     foreach (var item in rules)
                     {
-                        if (!item.Enabled)
+                        if (!item.Enabled || AppRoutingRules.SkipUserProxyRule(_config, item))
                         {
                             continue;
                         }
@@ -61,6 +65,12 @@ public partial class CoreConfigV2rayService
 
                         var item2 = JsonUtils.Deserialize<RulesItem4Ray>(JsonUtils.Serialize(item));
                         GenRoutingUserRule(item2);
+                    }
+                    if (AppRoutingRules.After(_config) is { } appAfter)
+                    {
+                        GenRoutingUserRule(JsonUtils.Deserialize<RulesItem4Ray>(JsonUtils.Serialize(appAfter)));
+                        // Everything not selected goes direct.
+                        _coreConfig.routing.rules.Add(new() { network = "tcp,udp", outboundTag = Global.DirectTag });
                     }
                 }
                 var balancerTagList = _coreConfig.routing.balancers

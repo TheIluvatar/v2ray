@@ -2,6 +2,7 @@
     x:Class="v2rayN.Views.StatusBarView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:base="clr-namespace:v2rayN.Base"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -88,8 +89,142 @@
                     </StackPanel>
                 </StackPanel>
 
+                <!--  Apps routing (rightmost): which apps use the VPN.  -->
+                <Grid Margin="0,0,8,0" DockPanel.Dock="Right">
+                    <ToggleButton
+                        x:Name="btnAppRouting"
+                        Padding="8,4"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="Apps using VPN"
+                        Cursor="Hand"
+                        Style="{StaticResource MaterialDesignFlatToggleButton}"
+                        Width="Auto"
+                        Height="28"
+                        materialDesign:ButtonAssist.CornerRadius="4">
+                        <StackPanel Orientation="Horizontal">
+                            <base:LucideIcon Icon="app-window" Size="16" Stroke="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock
+                                x:Name="txtAppRouting"
+                                Margin="8,0"
+                                VerticalAlignment="Center"
+                                Foreground="{DynamicResource TextPrimaryBrush}"
+                                Style="{StaticResource StatusbarItem}" />
+                            <base:LucideIcon Icon="chevron-down" Size="14" Stroke="{DynamicResource TextSecondaryBrush}" />
+                        </StackPanel>
+                    </ToggleButton>
+                    <Popup
+                        x:Name="popAppRouting"
+                        AllowsTransparency="True"
+                        IsOpen="{Binding IsChecked, ElementName=btnAppRouting}"
+                        Placement="Top"
+                        PlacementTarget="{Binding ElementName=btnAppRouting}"
+                        HorizontalOffset="-252"
+                        VerticalOffset="-8"
+                        StaysOpen="False">
+                        <Border
+                            Width="340"
+                            Margin="16"
+                            Padding="12"
+                            Background="{DynamicResource LayerBrush}"
+                            BorderBrush="{DynamicResource BorderDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="24" Opacity="0.18" ShadowDepth="8" Direction="270" />
+                            </Border.Effect>
+                            <StackPanel>
+                                <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Text="Apps using VPN" />
+                                <TextBlock
+                                    Margin="0,4,0,8"
+                                    FontSize="12"
+                                    Foreground="{DynamicResource TextSecondaryBrush}"
+                                    Text="Works through Tun, which turns on automatically when you connect."
+                                    TextWrapping="Wrap" />
+                                <RadioButton x:Name="rbAllApps" Margin="0,4" Content="All apps" GroupName="AppRouting" />
+                                <RadioButton x:Name="rbOnlySelected" Margin="0,4" Content="Only selected apps" GroupName="AppRouting" />
+                                <RadioButton x:Name="rbAllExcept" Margin="0,4" Content="All apps except selected" GroupName="AppRouting" />
+                                <Border Height="1" Margin="0,8" Background="{DynamicResource BorderDefaultBrush}" />
+                                <Grid Height="28">
+                                    <TextBox
+                                        x:Name="txtAppSearch"
+                                        Padding="28,0,8,0"
+                                        VerticalContentAlignment="Center"
+                                        materialDesign:HintAssist.Hint="Search apps"
+                                        Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                        Height="28" />
+                                    <base:LucideIcon
+                                        Margin="8,0,0,0"
+                                        HorizontalAlignment="Left"
+                                        IsHitTestVisible="False"
+                                        Icon="search"
+                                        Size="16"
+                                        Stroke="{DynamicResource TextSecondaryBrush}" />
+                                </Grid>
+                                <ListBox
+                                    x:Name="lstApps"
+                                    MaxHeight="240"
+                                    Margin="0,8,0,0"
+                                    ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox VerticalContentAlignment="Center" IsChecked="{Binding IsSelected, Mode=TwoWay}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <base:LucideIcon Margin="4,0,12,0" Icon="app-window" Size="16" Stroke="{DynamicResource TextSecondaryBrush}" />
+                                                    <TextBlock VerticalAlignment="Center" Text="{Binding Title}" ToolTip="{Binding Name}" />
+                                                </StackPanel>
+                                            </CheckBox>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <Button
+                                    x:Name="btnAddApp"
+                                    Margin="0,8,0,0"
+                                    Padding="4"
+                                    HorizontalAlignment="Left"
+                                    Foreground="{DynamicResource AccentBrush}"
+                                    Style="{StaticResource MaterialDesignFlatButton}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <base:LucideIcon Margin="0,0,8,0" Icon="plus" Size="16" Stroke="{DynamicResource AccentBrush}" />
+                                        <TextBlock Text="Add app…" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+                </Grid>
+
+                <Border
+                    Width="1"
+                    Height="16"
+                    Margin="8,0"
+                    VerticalAlignment="Center"
+                    Background="{DynamicResource BorderDefaultBrush}"
+                    DockPanel.Dock="Right" />
+
+                <!--  Kill switch: blocks all traffic outside the VPN while connected.  -->
+                <StackPanel
+                    Margin="8,0"
+                    VerticalAlignment="Center"
+                    DockPanel.Dock="Right"
+                    Orientation="Horizontal"
+                    ToolTip="While connected, block all internet traffic that isn't going through the VPN">
+                    <base:LucideIcon Icon="shield-check" Size="16" Stroke="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock
+                        Margin="8,0"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource TextPrimaryBrush}"
+                        Style="{StaticResource StatusbarItem}"
+                        Text="Kill switch" />
+                    <ToggleButton
+                        x:Name="togKillSwitch"
+                        AutomationProperties.Name="Kill switch"
+                        Style="{StaticResource MaterialDesignSwitchToggleButton}" />
+                </StackPanel>
+
+                <!--  Tun is automatic now (on whenever connected); switch kept hidden for upstream bindings.  -->
                 <StackPanel
                     x:Name="spEnableTun"
+                    Visibility="Collapsed"
                     Width="Auto"
                     Margin="{StaticResource MarginLeftRight8}"
                     HorizontalAlignment="Right"

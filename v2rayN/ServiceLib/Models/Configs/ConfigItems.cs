@@ -134,6 +134,16 @@ public class CoreTypeItem
 public class TunModeItem
 {
     public bool EnableTun { get; set; }
+
+    /// <summary>Block all traffic outside the VPN while connected (firewall-based).</summary>
+    public bool KillSwitch { get; set; } = true;
+
+    /// <summary>Per-app routing: 0 all apps, 1 only selected apps, 2 all except selected.</summary>
+    public int AppRoutingMode { get; set; }
+
+    /// <summary>Executable names (e.g. "chrome.exe") used by <see cref="AppRoutingMode"/>.</summary>
+    public List<string>? AppRoutingApps { get; set; }
+
     public bool AutoRoute { get; set; } = true;
     public bool StrictRoute { get; set; } = true;
     public string Stack { get; set; }

@@ -125,6 +125,7 @@ public sealed class AppManager
             {
                 // Closing the app = Disconnect: stop the core and put Windows back the way it was.
                 SysProxyHandler.Engaged = false;
+                await KillSwitchHandler.ReleaseAsync();
                 SysProxySnapshot.Restore();
             }
             else

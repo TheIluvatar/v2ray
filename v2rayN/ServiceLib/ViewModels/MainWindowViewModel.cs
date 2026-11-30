@@ -378,6 +378,7 @@ public partial class MainWindowViewModel : MyReactiveObject
         // If the last session crashed while connected, put Windows' proxy back first.
         SysProxyHandler.Engaged = false;
         SysProxySnapshot.Restore();
+        await KillSwitchHandler.ReleaseAsync(); // reopening after a crash unblocks the internet
         ConnectionState = EConnectionState.Disconnected;
     }
 
@@ -423,6 +424,10 @@ public partial class MainWindowViewModel : MyReactiveObject
         var ok = await ReloadAsync();
         if (ok == true)
         {
+            if (_config.TunModeItem.KillSwitch)
+            {
+                await KillSwitchHandler.EngageAsync(_config);
+            }
             ConnectionState = EConnectionState.Connected;
             return;
         }
@@ -449,6 +454,7 @@ public partial class MainWindowViewModel : MyReactiveObject
         SysProxyHandler.Engaged = false;
         await Task.Run(async () =>
         {
+            await KillSwitchHandler.ReleaseAsync();
             await CoreManager.Instance.CoreStop();
             SysProxySnapshot.Restore();
         });
