@@ -579,7 +579,7 @@ start_managed_with_key container "$(new_port)"
 # the removed browser-opening branch, so their absence proves no opener was attempted.
 assert_no_browser_opening_message() {
   local output="$1"
-  if grep -Eqi 'Opening the API health endpoint|正在打开 API 健康端点|正在開啟 API 健康端點' "$output"; then
+  if grep -Eqi 'Opening the API health endpoint' "$output"; then
     cat "$output" >&2
     echo "Launcher reported opening a browser." >&2
     exit 1

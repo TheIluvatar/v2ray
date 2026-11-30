@@ -2417,8 +2417,68 @@ public static class ConfigDbHandler
     /// <param name="config">Current configuration</param>
     /// <param name="blImportAdvancedRules">Whether to import advanced rules</param>
     /// <returns>0 if successful</returns>
+    /// <summary>Chinese names from older builds → English (routing names and rule labels).</summary>
+    private static readonly Dictionary<string, string> _legacyRoutingNames = new()
+    {
+        ["绕过大陆(Whitelist)"] = "Whitelist",
+        ["黑名单(Blacklist)"] = "Blacklist",
+        ["全局(Global)"] = "Global",
+        ["代理GFW"] = "Proxy GFW list",
+        ["代理Google"] = "Proxy Google",
+        ["代理IP"] = "Proxy IPs",
+        ["代理海外公共DNSIP"] = "Proxy overseas public DNS IPs",
+        ["代理海外公共DNS域名"] = "Proxy overseas public DNS domains",
+        ["最终代理"] = "Final: proxy",
+        ["最终直连"] = "Final: direct",
+        ["绕过bittorrent"] = "Bypass BitTorrent",
+        ["绕过中国IP"] = "Bypass China IPs",
+        ["绕过中国公共DNSIP"] = "Bypass China public DNS IPs",
+        ["绕过中国公共DNS域名"] = "Bypass China public DNS domains",
+        ["绕过中国域名"] = "Bypass China domains",
+        ["绕过局域网IP"] = "Bypass LAN IPs",
+        ["绕过局域网域名"] = "Bypass LAN domains",
+        ["阻断udp443"] = "Block UDP 443",
+    };
+
+    /// <summary>Rename routings and rule labels saved by older (Chinese-labelled) builds.</summary>
+    public static async Task TranslateLegacyRoutingNames()
+    {
+        foreach (var item in await ConfigDbQuery.RoutingItems())
+        {
+            var changed = false;
+            var remarks = item.Remarks ?? string.Empty;
+            foreach (var (zh, en) in _legacyRoutingNames)
+            {
+                remarks = remarks.Replace(zh, en, StringComparison.Ordinal);
+            }
+            changed |= remarks != (item.Remarks ?? string.Empty);
+
+            // Rule labels live inside the RuleSet JSON (possibly \u-escaped), so translate the parsed objects.
+            var rules = item.RuleSet.IsNullOrEmpty() ? null : JsonUtils.Deserialize<List<RulesItem>>(item.RuleSet);
+            foreach (var rule in rules ?? [])
+            {
+                if (rule.Remarks != null && _legacyRoutingNames.TryGetValue(rule.Remarks, out var en))
+                {
+                    rule.Remarks = en;
+                    changed = true;
+                }
+            }
+
+            if (changed)
+            {
+                item.Remarks = remarks;
+                if (rules != null)
+                {
+                    item.RuleSet = JsonUtils.Serialize(rules, false);
+                }
+                await SQLiteHelper.Instance.ReplaceAsync(item);
+            }
+        }
+    }
+
     public static async Task<int> InitBuiltinRouting(bool blImportAdvancedRules = false)
     {
+        await TranslateLegacyRoutingNames();
         var ver = "V4-";
         var items = await ConfigDbQuery.RoutingItems();
 
@@ -2451,7 +2511,7 @@ public static class ConfigDbHandler
         //Bypass the mainland
         var item2 = new RoutingItem()
         {
-            Remarks = $"{ver}绕过大陆(Whitelist)",
+            Remarks = $"{ver}Whitelist",
             Url = string.Empty,
             Sort = maxSort + 1,
         };
@@ -2460,7 +2520,7 @@ public static class ConfigDbHandler
         //Blacklist
         var item3 = new RoutingItem()
         {
-            Remarks = $"{ver}黑名单(Blacklist)",
+            Remarks = $"{ver}Blacklist",
             Url = string.Empty,
             Sort = maxSort + 2,
         };
@@ -2469,7 +2529,7 @@ public static class ConfigDbHandler
         //Global
         var item1 = new RoutingItem()
         {
-            Remarks = $"{ver}全局(Global)",
+            Remarks = $"{ver}Global",
             Url = string.Empty,
             Sort = maxSort + 3,
         };

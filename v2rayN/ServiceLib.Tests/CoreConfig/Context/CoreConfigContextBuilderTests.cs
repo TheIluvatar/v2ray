@@ -91,8 +91,6 @@ public class CoreConfigContextBuilderTests
     private static bool ContainsCycleDependencyMessage(string message)
     {
         return message.Contains("cycle dependency", StringComparison.OrdinalIgnoreCase)
-               || message.Contains("循环依赖", StringComparison.Ordinal)
-               || message.Contains("循環依賴", StringComparison.Ordinal)
                || message.Contains("циклическую зависимость", StringComparison.OrdinalIgnoreCase);
     }
 

@@ -83,14 +83,6 @@
 			<SubType>Designer</SubType>
 			<Generator>PublicResXFileCodeGenerator</Generator>
 		</EmbeddedResource>
-		<EmbeddedResource Update="Resx\ResUI.zh-Hans.resx">
-			<SubType>Designer</SubType>
-			<Generator>PublicResXFileCodeGenerator</Generator>
-		</EmbeddedResource>
-		<EmbeddedResource Update="Resx\ResUI.zh-Hant.resx">
-			<SubType>Designer</SubType>
-			<Generator>PublicResXFileCodeGenerator</Generator>
-		</EmbeddedResource>
 	</ItemGroup>
 
     <ItemGroup>

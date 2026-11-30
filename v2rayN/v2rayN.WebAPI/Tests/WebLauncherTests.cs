@@ -138,8 +138,6 @@ public class WebLauncherTests
     {
         foreach (var locale in new[]
         {
-            LauncherLocale.SimplifiedChinese,
-            LauncherLocale.TraditionalChinese,
             LauncherLocale.English,
         })
         {
@@ -467,35 +465,17 @@ public class WebLauncherTests
     public async Task LauncherMessagesUseTheSharedLocaleResources()
     {
         var command = LauncherMessages.ExecutableCommand("/opt/v2rayn/v2rayN.WebAPI");
-        var chinese = LauncherMessages.Started("http://127.0.0.1:5080", command, LauncherLocale.SimplifiedChinese);
         var english = LauncherMessages.Started("http://127.0.0.1:5080", command, LauncherLocale.English);
 
-        await chinese.Contains("API 健康端点", StringComparison.Ordinal).Should().BeTrue();
-        await chinese.Contains("Ctrl+C 不会停止", StringComparison.Ordinal).Should().BeTrue();
-        await chinese.Contains("./v2rayN.WebAPI --stop", StringComparison.Ordinal).Should().BeTrue();
-        await LauncherMessages.AlreadyRunning("http://127.0.0.1:5080", command, LauncherLocale.TraditionalChinese)
-            .Contains("--stop", StringComparison.Ordinal).Should().BeTrue();
-        await LauncherMessages.Started("http://127.0.0.1:5080", command, LauncherLocale.TraditionalChinese)
-            .Contains("--stop", StringComparison.Ordinal).Should().BeTrue();
         await english.Contains("API health endpoint", StringComparison.Ordinal).Should().BeTrue();
         await LauncherMessages.ForegroundStarted("http://127.0.0.1:5080", LauncherLocale.English)
             .Contains("Ctrl+C", StringComparison.Ordinal).Should().BeTrue();
         await (LauncherMessages.StopMessage(WebStopResult.NotRunning, LauncherLocale.English)
             == "v2rayN.WebAPI is not running for this data directory.").Should().BeTrue();
-        await LauncherMessages.StopMessage(WebStopResult.NotRunning, LauncherLocale.SimplifiedChinese)
-            .Contains("数据目录", StringComparison.Ordinal).Should().BeTrue();
-        await LauncherMessages.StopMessage(WebStopResult.NotRunning, LauncherLocale.TraditionalChinese)
-            .Contains("資料目錄", StringComparison.Ordinal).Should().BeTrue();
         await LauncherMessages.StopMessage(WebStopResult.SupervisorManaged, LauncherLocale.English)
             .Contains("systemctl stop", StringComparison.Ordinal).Should().BeTrue();
-        await LauncherMessages.StopMessage(WebStopResult.CoreProcessStillRunning, LauncherLocale.SimplifiedChinese)
-            .Contains("Core", StringComparison.Ordinal).Should().BeTrue();
         await LauncherMessages.StopMessage(WebStopResult.ProbeUnavailable, LauncherLocale.English)
             .Contains("loopback HTTP health endpoint", StringComparison.Ordinal).Should().BeTrue();
-        await LauncherMessages.StopMessage(WebStopResult.ProbeUnavailable, LauncherLocale.SimplifiedChinese)
-            .Contains("回环 HTTP 健康端点", StringComparison.Ordinal).Should().BeTrue();
-        await LauncherMessages.StopMessage(WebStopResult.ProbeUnavailable, LauncherLocale.TraditionalChinese)
-            .Contains("回送 HTTP 健康端點", StringComparison.Ordinal).Should().BeTrue();
         await LauncherMessages.StartUnprobeable(LauncherLocale.English)
             .Contains("--foreground", StringComparison.Ordinal).Should().BeTrue();
         if (OperatingSystem.IsLinux())
@@ -503,9 +483,8 @@ public class WebLauncherTests
             await (LauncherMessages.ExecutableCommand("/usr/share/dotnet/dotnet", "/opt/v2rayn/v2rayN.WebAPI.dll")
                 == "\"/usr/share/dotnet/dotnet\" \"/opt/v2rayn/v2rayN.WebAPI.dll\"").Should().BeTrue();
         }
-        await (LauncherMessages.ResolveLocale("zh_Hant_TW") == LauncherLocale.TraditionalChinese).Should().BeTrue();
-        await (LauncherMessages.ResolveLocale("zh_CN.UTF-8") == LauncherLocale.SimplifiedChinese).Should().BeTrue();
         await (LauncherMessages.ResolveLocale("fr_FR.UTF-8") == LauncherLocale.English).Should().BeTrue();
+        await (LauncherMessages.ResolveLocale("zh_CN.UTF-8") == LauncherLocale.English).Should().BeTrue();
     }
 
     private static async Task<WebInstanceLock> AcquireLockWithOwnerAsync(string lockPath, int ownerProcessId)

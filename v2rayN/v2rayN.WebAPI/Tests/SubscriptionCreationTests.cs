@@ -25,7 +25,7 @@ public class SubscriptionCreationTests
             SQLiteHelper.Instance.CreateTable<SubItem>();
             var runtime = new V2rayRuntime(null!, null!, null!, null!, null!);
             var result = await runtime.AddSubscriptionAsync(new SubscriptionInput(
-                "自建", string.Empty, MoreUrl: string.Empty, Enabled: false, AutoUpdateInterval: 0));
+                "Self-hosted", string.Empty, MoreUrl: string.Empty, Enabled: false, AutoUpdateInterval: 0));
 
             if (result.Data is not null)
             {
@@ -37,20 +37,20 @@ public class SubscriptionCreationTests
             await result.Data!.Url.Should().BeEqualTo(string.Empty);
 
             await (saved is not null).Should().BeTrue();
-            await saved!.Remarks.Should().BeEqualTo("自建");
+            await saved!.Remarks.Should().BeEqualTo("Self-hosted");
             await saved.Url.Should().BeEqualTo(string.Empty);
             await saved.MoreUrl.Should().BeEqualTo(string.Empty);
             await saved.Enabled.Should().BeFalse();
             await saved.AutoUpdateInterval.Should().BeEqualTo(0);
 
             var updateResult = await runtime.UpdateSubscriptionAsync(result.Data!.Id, new SubscriptionInput(
-                "自建（已编辑）", string.Empty, MoreUrl: string.Empty, Enabled: true, AutoUpdateInterval: 0));
+                "Self-hosted (edited)", string.Empty, MoreUrl: string.Empty, Enabled: true, AutoUpdateInterval: 0));
             await updateResult.Success.Should().BeTrue();
             await updateResult.Data!.Url.Should().BeEqualTo(string.Empty);
 
             saved = await ConfigDbQuery.GetSubItem(result.Data.Id);
             await (saved is not null).Should().BeTrue();
-            await saved!.Remarks.Should().BeEqualTo("自建（已编辑）");
+            await saved!.Remarks.Should().BeEqualTo("Self-hosted (edited)");
             await saved.Url.Should().BeEqualTo(string.Empty);
             await saved.Enabled.Should().BeTrue();
             await saved.AutoUpdateInterval.Should().BeEqualTo(0);

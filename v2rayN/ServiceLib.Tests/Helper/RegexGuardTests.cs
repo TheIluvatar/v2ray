@@ -5,8 +5,8 @@ public class RegexGuardTests
     [Test]
     public async Task IsRegexMatch_NormalPattern_ShouldMatch()
     {
-        await Utils.IsRegexMatch("HK-node-01", "HK|香港").Should().BeTrue();
-        await Utils.IsRegexMatch("JP-node-01", "HK|香港").Should().BeFalse();
+        await Utils.IsRegexMatch("HK-node-01", "HK|Hong Kong").Should().BeTrue();
+        await Utils.IsRegexMatch("JP-node-01", "HK|Hong Kong").Should().BeFalse();
     }
 
     [Test]

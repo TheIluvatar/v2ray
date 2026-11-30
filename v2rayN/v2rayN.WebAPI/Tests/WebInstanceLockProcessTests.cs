@@ -9,7 +9,7 @@ public class WebInstanceLockProcessTests
     public async Task OwnerReadsAcrossProcessesAndInsideTheOwnerPreserveExclusiveOwnership()
     {
         using var directory = new TemporaryDirectory();
-        var path = Path.Combine(directory.Path, "owner file-å-锁.lock");
+        var path = Path.Combine(directory.Path, "owner file-å-ß.lock");
         await using var owner = LockProcess.Start("hold", path);
         await (await owner.ReadLineAsync()).Should().BeEqualTo($"locked:{owner.Id}");
         await AssertAcquisition(path, acquired: false);

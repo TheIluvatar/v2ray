@@ -32,8 +32,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Launcher\Locales\zh-CN.json" LogicalName="v2rayN.WebAPI.Launcher.Locales.zh-CN.json" />
-    <EmbeddedResource Include="Launcher\Locales\zh-TW.json" LogicalName="v2rayN.WebAPI.Launcher.Locales.zh-TW.json" />
     <EmbeddedResource Include="Launcher\Locales\en-US.json" LogicalName="v2rayN.WebAPI.Launcher.Locales.en-US.json" />
   </ItemGroup>
 

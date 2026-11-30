@@ -2,7 +2,7 @@ namespace ServiceLib.Tests.Fmt;
 
 public class AnytlsFmtTests
 {
-    // "服务器的地址和可选端口。如果省略端口，则默认为 443。" (the port is optional and defaults to 443)
+    // The server address with an optional port; the port defaults to 443.
     // -- https://github.com/anytls/anytls-go/blob/main/docs/uri_scheme.md
     // The first two cases are the examples given there.
     [Test]

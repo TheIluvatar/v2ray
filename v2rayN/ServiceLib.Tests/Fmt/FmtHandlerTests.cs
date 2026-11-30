@@ -247,12 +247,12 @@ public class FmtHandlerTests
 
     [Test]
     [Arguments("p:a@ss#% +/=")]
-    [Arguments("пароль 東京")]
+    [Arguments("пароль Tōkyō")]
     public async Task GetShareUriAndResolveConfig_Trojan_ShouldRoundTripEncodedCredentials(string password)
     {
         var source = CreateTrojanProfile();
         source.Password = password;
-        source.Remarks = "Trojan — тест 東京 #1";
+        source.Remarks = "Trojan — тест Tōkyō #1";
 
         var resolved = await ExportThenImport(source);
 
@@ -520,7 +520,7 @@ public class FmtHandlerTests
         var item = new ProfileItem
         {
             ConfigType = EConfigType.WireGuard,
-            Remarks = "WireGuard — тест 東京 #1",
+            Remarks = "WireGuard — тест Tōkyō #1",
             Address = "2001:db8::40",
             Port = 51820,
             Password = CreateWireguardKey(0xFE),
@@ -547,7 +547,7 @@ public class FmtHandlerTests
             Address = "naive.example",
             Port = 443,
             Username = "naive-user",
-            Password = "päss:word@/?#&=+ 東京",
+            Password = "päss:word@/?#&=+ Tōkyō",
             Network = nameof(ETransport.raw),
             StreamSecurity = Global.None,
         };

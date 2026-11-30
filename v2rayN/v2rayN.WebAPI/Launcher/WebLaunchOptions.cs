@@ -120,8 +120,6 @@ public static class LauncherEnvironment
 
 public enum LauncherLocale
 {
-    SimplifiedChinese,
-    TraditionalChinese,
     English,
 }
 
@@ -131,19 +129,8 @@ public static class LauncherMessages
 
     public static LauncherLocale ResolveLocale(params string?[] localeValues)
     {
-        var locale = localeValues.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)) ?? string.Empty;
-        var normalized = locale.Replace('_', '-');
-        if (normalized.StartsWith("zh-TW", StringComparison.OrdinalIgnoreCase)
-            || normalized.StartsWith("zh-HK", StringComparison.OrdinalIgnoreCase)
-            || normalized.StartsWith("zh-MO", StringComparison.OrdinalIgnoreCase)
-            || normalized.StartsWith("zh-Hant", StringComparison.OrdinalIgnoreCase))
-        {
-            return LauncherLocale.TraditionalChinese;
-        }
-
-        return normalized.StartsWith("zh", StringComparison.OrdinalIgnoreCase)
-            ? LauncherLocale.SimplifiedChinese
-            : LauncherLocale.English;
+        // This build ships English only.
+        return LauncherLocale.English;
     }
 
     public static string Started(string url, string command, LauncherLocale locale) =>
@@ -205,12 +192,7 @@ public static class LauncherMessages
 
     private static string Get(string key, LauncherLocale locale)
     {
-        var localeName = locale switch
-        {
-            LauncherLocale.SimplifiedChinese => "zh-CN",
-            LauncherLocale.TraditionalChinese => "zh-TW",
-            _ => "en-US",
-        };
+        const string localeName = "en-US";
         return MessageCache.GetOrAdd($"{localeName}:{key}", _ => ReadMessage(localeName, key));
     }
 

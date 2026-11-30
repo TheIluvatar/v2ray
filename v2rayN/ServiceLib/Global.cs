@@ -124,7 +124,7 @@ public class Global
     [
         // All nodes (exclude traffic/expiry info)
         PolicyGroupDefaultAllFilter,
-        // Low multiplier nodes, e.g. ×0.1, 0.5x, 0.1倍
+        // Low multiplier nodes, e.g. ×0.1, 0.5x (the pattern also matches the CJK "times" sign)
         @"^.*(?:[×xX✕*]\s*0\.[0-9]+|0\.[0-9]+\s*[×xX✕*倍]).*$",
         // Dedicated line nodes, e.g. IPLC, IEPL
         $@"^(?!.*(?:{PolicyGroupExcludeKeywords})).*(?:专线|IPLC|IEPL|中转).*$",
@@ -532,8 +532,6 @@ public class Global
 
     public static readonly List<LanguageOption> LanguageOptions =
     [
-        new("zh-Hans", "简体中文"),
-        new("zh-Hant", "繁體中文"),
         new("en", "English"),
         new("fa", "فارسی"),
         new("fr", "Français"),

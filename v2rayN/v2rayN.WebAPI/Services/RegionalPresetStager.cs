@@ -242,9 +242,9 @@ internal sealed class RegionalPresetStager(
 
         var defaults = new[]
         {
-            (Name: "绕过大陆(Whitelist)", Resource: "white"),
-            (Name: "黑名单(Blacklist)", Resource: "black"),
-            (Name: "全局(Global)", Resource: "global"),
+            (Name: "Whitelist", Resource: "white"),
+            (Name: "Blacklist", Resource: "black"),
+            (Name: "Global", Resource: "global"),
         };
         var builtins = defaults.Select((entry, index) =>
         {
