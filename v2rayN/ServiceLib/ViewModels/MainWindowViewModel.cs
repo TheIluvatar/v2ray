@@ -92,6 +92,9 @@ public partial class MainWindowViewModel : MyReactiveObject
     /// <summary>True between Connect and Disconnect. While false, Reload never starts the core.</summary>
     private bool _connected;
 
+    /// <summary>Human-readable reason for the last failed Connect.</summary>
+    private string? _lastFailure;
+
     #endregion Menu
 
     #region Init
@@ -400,6 +403,17 @@ public partial class MainWindowViewModel : MyReactiveObject
     public async Task ConnectAsync()
     {
         ConnectionState = EConnectionState.Connecting;
+        StatusBarViewModel.ClearFailure();
+
+        // Connect to the server the user has selected in the list (not just the last "active" one).
+        var selectedId = ProfilesViewModel.SelectedProfile?.IndexId;
+        if (selectedId.IsNotEmpty() && selectedId != _config.IndexId)
+        {
+            if (await ConfigTextHandler.SetDefaultServerIndex(selectedId) == 0)
+            {
+                await RefreshServersDispatcherAsync();
+            }
+        }
         // Remember the real (un-tunneled) IP so leaks can be detected once connected.
         await StatusBarViewModel.CaptureRealIpAsync();
         SysProxySnapshot.Capture();
@@ -415,6 +429,11 @@ public partial class MainWindowViewModel : MyReactiveObject
 
         // Roll back fully so a failed attempt never leaves the internet broken.
         await StopEverythingAsync();
+        if (_config.TunModeItem.EnableTun && Utils.IsWindows() && !Utils.IsAdministrator())
+        {
+            _lastFailure = "Enable Tun needs admin rights. Turn Tun off, or use Settings > Restart as Administrator.";
+        }
+        StatusBarViewModel.ShowFailure(_lastFailure ?? "Couldn't connect. Open the Information panel for details.");
         ConnectionState = EConnectionState.Failed;
     }
 
@@ -801,13 +820,16 @@ public partial class MainWindowViewModel : MyReactiveObject
             if (profileItem == null)
             {
                 NoticeManager.Instance.Enqueue(ResUI.CheckServerSettings);
+                _lastFailure = "No server selected. Pick a server in the list first.";
                 return available = false;
             }
             var allResult = await CoreConfigContextBuilder.BuildAll(_config, profileItem);
             if (NoticeManager.Instance.NotifyValidatorResult(allResult.CombinedValidatorResult) && !allResult.Success)
             {
+                _lastFailure = $"{profileItem.Remarks}: the server config is invalid.";
                 return available = false;
             }
+            _lastFailure = null;
 
             await Task.Run(async () =>
             {
@@ -816,8 +838,28 @@ public partial class MainWindowViewModel : MyReactiveObject
                 await Task.Delay(1000);
             });
             // Awaited (not fire-and-forget) so Connect knows whether the server really answered.
-            var result = await StatusBarViewModel.TestServerAvailability();
+            // The core can need a few seconds to warm up, so retry before giving up.
+            AvailabilityCheckResult? result = null;
+            for (var attempt = 0; attempt < 3 && result is not { Time: > 0 }; attempt++)
+            {
+                if (attempt > 0)
+                {
+                    await Task.Delay(1500);
+                }
+                result = await StatusBarViewModel.TestServerAvailability();
+            }
             available = result is { Time: > 0 };
+            if (available != true)
+            {
+                // The delay-test URL can be blocked while the server works fine: also accept a
+                // successful public-IP lookup through the tunnel as proof of a working connection.
+                var port = AppManager.Instance.GetLocalPort(EInboundProtocol.socks);
+                available = await IpCheckService.ViaTunnelAsync(port) != null;
+            }
+            if (available != true)
+            {
+                _lastFailure = $"{profileItem.Remarks} didn't respond. Try another server or check the Information panel.";
+            }
             if (result != null && profileItem.IndexId.IsNotEmpty())
             {
                 await ProfilesViewModel.SetSpeedTestResult(new()

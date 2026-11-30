@@ -121,6 +121,28 @@ public partial class StatusBarViewModel : MyReactiveObject
         _realIp = await IpCheckService.DirectAsync();
     }
 
+    /// <summary>Keep the reason for a failed Connect visible in the footer.</summary>
+    public void ShowFailure(string reason)
+    {
+        NoticeManager.Instance.Enqueue(reason);
+        NoticeManager.Instance.SendMessageEx(reason);
+        RxSchedulers.MainThreadScheduler.Schedule(() =>
+        {
+            ConnectionInfoDisplay = "Not connected";
+            WarningDisplay = reason;
+            BlHasWarning = true;
+        });
+    }
+
+    public void ClearFailure()
+    {
+        RxSchedulers.MainThreadScheduler.Schedule(() =>
+        {
+            WarningDisplay = string.Empty;
+            BlHasWarning = false;
+        });
+    }
+
     public void OnConnected()
     {
         _ = DispatcherRefreshIconInteraction.HandleSafe(RxVoid.Default);
