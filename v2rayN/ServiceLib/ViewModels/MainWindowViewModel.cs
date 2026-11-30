@@ -858,7 +858,10 @@ public partial class MainWindowViewModel : MyReactiveObject
             }
             if (available != true)
             {
-                _lastFailure = $"{profileItem.Remarks} didn't respond. Try another server or check the Information panel.";
+                var coreType = AppManager.Instance.GetCoreType(profileItem, profileItem.ConfigType);
+                _lastFailure = AppManager.Instance.IsRunningCore(coreType)
+                    ? $"{profileItem.Remarks} didn't respond. Try another server or check the Information panel."
+                    : $"The {coreType} engine is missing or didn't start. Check the bin\\{coreType.ToString().ToLower()} folder.";
             }
             if (result != null && profileItem.IndexId.IsNotEmpty())
             {
