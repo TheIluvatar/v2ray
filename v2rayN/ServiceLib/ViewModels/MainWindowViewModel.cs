@@ -4,6 +4,9 @@ public partial class MainWindowViewModel : MyReactiveObject
 {
     public Interaction<RxVoid, string?> ReadTextFromClipboardInteraction { get; } = new();
     public Interaction<RxVoid, byte[]?> ScanScreenInteraction { get; } = new();
+
+    /// <summary>Opens the webcam scanner; returns the decoded QR text, or null if cancelled.</summary>
+    public Interaction<RxVoid, string?> ScanCameraInteraction { get; } = new();
     public Interaction<RxVoid, string?> BrowseImageFileInteraction { get; } = new();
     public Interaction<bool?, RxVoid> ShowHideWindowInteraction { get; } = new();
 
@@ -616,10 +619,20 @@ public partial class MainWindowViewModel : MyReactiveObject
         }
     }
 
+    /// <summary>"Scan QR code from screen or camera": try the screen first, fall back to the webcam.</summary>
     public async Task AddServerViaScanAsync()
     {
-        var result = await ScanScreenInteraction.HandleSafe(RxVoid.Default);
-        await ScanScreenResult(result);
+        var bytes = await ScanScreenInteraction.HandleSafe(RxVoid.Default);
+        var result = QRCodeUtils.ParseBarcode(bytes);
+        if (result.IsNullOrEmpty())
+        {
+            result = await ScanCameraInteraction.HandleSafe(RxVoid.Default);
+            if (result.IsNullOrEmpty())
+            {
+                return; // cancelled, or no camera (the scanner window says why)
+            }
+        }
+        await AddScanResultAsync(result);
     }
 
     public async Task ScanScreenResult(byte[]? bytes)

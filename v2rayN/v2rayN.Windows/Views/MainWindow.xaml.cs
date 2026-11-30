@@ -115,6 +115,12 @@ public partial class MainWindow
                 interaction.SetOutput(clipboardData);
             }).DisposeWith(disposables);
 
+            ViewModel.ScanCameraInteraction.RegisterHandler(interaction =>
+            {
+                var win = new CameraScanWindow { Owner = this };
+                win.ShowDialog();
+                interaction.SetOutput(win.Result);
+            }).DisposeWith(disposables);
             ViewModel.ScanScreenInteraction.RegisterHandler(interaction =>
             {
                 ShowHideWindow(false);

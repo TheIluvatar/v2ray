@@ -121,7 +121,7 @@
                                 <MenuItem
                                     x:Name="menuAddServerViaScan"
                                     Height="{StaticResource MenuItemHeight}"
-                                    Header="Scan QR code from screen"
+                                    Header="Scan QR code from screen or camera"
                                     InputGestureText="Ctrl+S" />
                                 <Separator Margin="-40,5" />
                                 <MenuItem Header="Subscriptions" Style="{StaticResource MenuSectionHeader}" />
