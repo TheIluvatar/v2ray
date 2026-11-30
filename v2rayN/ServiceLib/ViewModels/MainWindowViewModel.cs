@@ -284,6 +284,25 @@ public partial class MainWindowViewModel : MyReactiveObject
 
         #endregion AppEvents
 
+        StatusBarViewModel.ConnectToggleRequested
+            .AsObservable()
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .SubscribeAsync(async _ => await ToggleConnectionAsync());
+
+        this.WhenAnyValue(x => x.ConnectionState)
+            .Subscribe(state => StatusBarViewModel.ConnectMenuHeader = state switch
+            {
+                EConnectionState.Connected => "Disconnect",
+                EConnectionState.Connecting => "Connecting…",
+                EConnectionState.Failed => "Try again",
+                _ => "Connect",
+            });
+
+        ProfilesViewModel.SubscriptionUpdateRequested
+            .AsObservable()
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .SubscribeAsync(async subId => await UpdateSubscriptionProcess(subId, false));
+
         ProfilesViewModel.RefreshServersRequested
             .AsObservable()
             .ObserveOn(RxSchedulers.MainThreadScheduler)

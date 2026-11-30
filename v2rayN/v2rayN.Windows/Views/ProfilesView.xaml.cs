@@ -362,6 +362,45 @@ public partial class ProfilesView
         {
             Logging.SaveLog(_tag, ex);
         }
+        ApplyColumnPolicy();
+    }
+
+    private void BtnUpdateSub_Click(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true; // don't also select the chip
+        if (sender is FrameworkElement { Tag: string subId })
+        {
+            ViewModel?.RequestSubscriptionUpdate(subId);
+        }
+    }
+
+    /// <summary>Columns this build never shows, whatever the saved layout says.</summary>
+    private static readonly HashSet<string> _hiddenColumns = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "TodayUp", "TodayDown", "TotalUp", "TotalDown", "IpInfo",
+    };
+
+    private void ApplyColumnPolicy()
+    {
+        foreach (var col in lstProfiles.Columns.Cast<MyDGTextColumn>())
+        {
+            if (_hiddenColumns.Contains(col.ExName))
+            {
+                col.Visibility = Visibility.Collapsed;
+            }
+            else if (col.ExName == "Remarks" && col.Width.IsAbsolute && col.Width.Value < 280)
+            {
+                col.Width = 280;
+            }
+            else if (col.ExName == "SpeedVal")
+            {
+                col.Visibility = Visibility.Visible;
+                if (col.Width.IsAbsolute && col.Width.Value < 144)
+                {
+                    col.Width = 144;
+                }
+            }
+        }
     }
 
     private void StorageUI()

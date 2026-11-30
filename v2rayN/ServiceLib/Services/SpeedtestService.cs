@@ -114,6 +114,19 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
                     await RunMixedTestAsync(lstSelected, completedIds, _config.SpeedTestItem.MixedConcurrencyCount, true,
                         ct);
                     break;
+
+                case ESpeedActionType.SmartTest:
+                    // 1) Fast: real delay for every server, so delays show up within seconds.
+                    await RunRealPingBatchAsync(lstSelected, completedIds, 0, ct);
+                    // 2) Slow: download + upload, one server at a time (no shared bandwidth), only for responders.
+                    var responders = lstSelected.Where(it => _lastDelays.TryGetValue(it.IndexId, out var d) && d > 0).ToList();
+                    completedIds.Clear();
+                    foreach (var it in responders)
+                    {
+                        await UpdateFunc(it.IndexId, "", ResUI.Speedtesting);
+                    }
+                    await RunMixedTestAsync(responders, completedIds, 1, true, ct, smart: true);
+                    break;
             }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -196,6 +209,13 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
                 case ESpeedActionType.Mixedtest:
                     ProfileExManager.Instance.SetTestSpeed(it.IndexId, 0);
                     await UpdateFunc(it.IndexId, message, message);
+                    break;
+
+                case ESpeedActionType.SmartTest:
+                    _lastDelays.TryRemove(it.IndexId, out _);
+                    ProfileExManager.Instance.SetTestSpeed(it.IndexId, 0);
+                    ProfileExManager.Instance.SetTestMessage(it.IndexId, string.Empty);
+                    await UpdateFunc(it.IndexId, message, "–");
                     break;
             }
         }
@@ -433,7 +453,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
 
     private async Task RunMixedTestAsync(List<ServerTestItem> selecteds,
         ConcurrentDictionary<string, byte> completedIds, int concurrencyCount, bool blSpeedTest,
-        CancellationToken ct = default)
+        CancellationToken ct = default, bool smart = false)
     {
         var parallelOptions = new ParallelOptions
         {
@@ -462,7 +482,14 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
                 {
                     if (delay > 0)
                     {
-                        await DoSpeedTest(it, completedIds, innerCt);
+                        if (smart)
+                        {
+                            await DoDownUpTest(it, completedIds, innerCt);
+                        }
+                        else
+                        {
+                            await DoSpeedTest(it, completedIds, innerCt);
+                        }
                     }
                     else
                     {
@@ -560,6 +587,92 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         completedIds.TryAdd(it.IndexId, 0);
     }
 
+    // Fixed, modest sizes so testing many servers stays quick and light on data.
+    private const string _downUrl = "https://speed.cloudflare.com/__down?bytes=10000000";
+    private const string _upUrl = "https://speed.cloudflare.com/__up";
+    private const int _upBytes = 4_000_000;
+
+    /// <summary>Download then upload through the server; shows "24MB/6.8MB" (per second).</summary>
+    private async Task DoDownUpTest(ServerTestItem it,
+        ConcurrentDictionary<string, byte> completedIds, CancellationToken ct = default)
+    {
+        var timeout = TimeSpan.FromSeconds(Math.Max(_config.SpeedTestItem.SpeedTestTimeout, 5));
+        using var handler = HttpClientHelper.CreateProxySocketsHttpHandler(it.Port);
+        using var client = new HttpClient(handler, false) { Timeout = Timeout.InfiniteTimeSpan };
+
+        var down = await MeasureAsync(async token =>
+        {
+            using var resp = await client.GetAsync(_downUrl, HttpCompletionOption.ResponseHeadersRead, token);
+            resp.EnsureSuccessStatusCode();
+            await using var stream = await resp.Content.ReadAsStreamAsync(token);
+            var buffer = new byte[81920];
+            long total = 0;
+            int read;
+            while ((read = await stream.ReadAsync(buffer, token)) > 0)
+            {
+                total += read;
+            }
+            return total;
+        }, timeout, ct);
+        await UpdateFunc(it.IndexId, "", $"{FormatRate(down)}/…");
+
+        var up = await MeasureAsync(async token =>
+        {
+            using var content = new ByteArrayContent(new byte[_upBytes]);
+            using var resp = await client.PostAsync(_upUrl, content, token);
+            resp.EnsureSuccessStatusCode();
+            return _upBytes;
+        }, timeout, ct);
+
+        var text = $"{FormatRate(down)}/{FormatRate(up)}";
+        if (down > 0)
+        {
+            ProfileExManager.Instance.SetTestSpeed(it.IndexId, Math.Round((decimal)(down / 1_000_000), 2));
+        }
+        await UpdateFunc(it.IndexId, "", text);
+        completedIds.TryAdd(it.IndexId, 0);
+    }
+
+    /// <summary>Bytes per second, or 0 on failure/timeout.</summary>
+    private static async Task<double> MeasureAsync(Func<CancellationToken, Task<long>> transfer, TimeSpan timeout, CancellationToken ct)
+    {
+        using var timeoutCts = new CancellationTokenSource(timeout);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, timeoutCts.Token);
+        var sw = Stopwatch.StartNew();
+        try
+        {
+            var bytes = await transfer(linked.Token);
+            return bytes / Math.Max(sw.Elapsed.TotalSeconds, 0.001);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
+    /// <summary>12MB, 7.6MB, 980kB, or – when the transfer failed.</summary>
+    public static string FormatRate(double bytesPerSecond)
+    {
+        if (bytesPerSecond <= 0)
+        {
+            return "–";
+        }
+        var mb = bytesPerSecond / 1_000_000;
+        if (mb >= 10)
+        {
+            return $"{mb:0}MB";
+        }
+        if (mb >= 1)
+        {
+            return $"{mb:0.#}MB";
+        }
+        return $"{bytesPerSecond / 1000:0}kB";
+    }
+
     private async Task<int> DoUdpTest(ServerTestItem it,
         ConcurrentDictionary<string, byte> completedIds, CancellationToken ct = default)
     {
@@ -645,8 +758,14 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         return lstTest;
     }
 
+    private readonly ConcurrentDictionary<string, int> _lastDelays = new();
+
     private async Task UpdateFunc(string indexId, string delay, string speed = "")
     {
+        if (indexId.IsNotEmpty() && int.TryParse(delay, out var delayMs))
+        {
+            _lastDelays[indexId] = delayMs;
+        }
         await _updateFunc?.Invoke(new() { IndexId = indexId, Delay = delay, Speed = speed });
         if (indexId.IsNotEmpty() && speed.IsNotEmpty())
         {

@@ -14,6 +14,13 @@ public partial class StatusBarViewModel : MyReactiveObject
     public EventChannel<RxVoid> ReloadRequested { get; } = new();
     public EventChannel<RxVoid> AddServerViaScanRequested { get; } = new();
     public EventChannel<RxVoid> AddServerViaClipboardRequested { get; } = new();
+    public EventChannel<RxVoid> ConnectToggleRequested { get; } = new();
+
+    /// <summary>Tray menu: "Connect" or "Disconnect".</summary>
+    [Reactive]
+    public partial string ConnectMenuHeader { get; set; }
+
+    public ReactiveCommand<RxVoid, RxVoid> ConnectToggleCmd { get; }
 
     #region ObservableCollection
 
@@ -116,6 +123,7 @@ public partial class StatusBarViewModel : MyReactiveObject
 
     public void OnConnected()
     {
+        _ = DispatcherRefreshIconInteraction.HandleSafe(RxVoid.Default);
         _infoCts?.Cancel();
         _infoCts = new CancellationTokenSource();
         _ = RefreshConnectionInfoAsync(_infoCts.Token);
@@ -123,10 +131,12 @@ public partial class StatusBarViewModel : MyReactiveObject
 
     public void OnDisconnected()
     {
+        _ = DispatcherRefreshIconInteraction.HandleSafe(RxVoid.Default);
         _infoCts?.Cancel();
         RxSchedulers.MainThreadScheduler.Schedule(() =>
         {
             ConnectionInfoDisplay = "Not connected";
+        ConnectMenuHeader = "Connect";
             WarningDisplay = string.Empty;
             BlHasWarning = false;
             RunningInfoDisplay = string.Empty;
@@ -202,6 +212,7 @@ public partial class StatusBarViewModel : MyReactiveObject
         _config = ConfigTextHandler.Config;
         SelectedRouting = new();
         ConnectionInfoDisplay = "Not connected";
+        ConnectMenuHeader = "Connect";
         WarningDisplay = string.Empty;
         RunningServerToolTipText = GetRunningServerToolTipText("-");
         BlSystemProxyPacVisible = Utils.IsWindows();
@@ -235,6 +246,11 @@ public partial class StatusBarViewModel : MyReactiveObject
             await CopyProxyCmdToClipboard();
         });
 
+        ConnectToggleCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            ConnectToggleRequested.Publish();
+            await Task.CompletedTask;
+        });
         NotifyLeftClickCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             ShowHideWindowRequested.Publish(null);

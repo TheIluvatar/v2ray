@@ -157,6 +157,12 @@
             <tb:TaskbarIcon.ContextMenu>
                 <ContextMenu Style="{StaticResource DefContextMenu}">
                     <MenuItem
+                        x:Name="menuOpenApp"
+                        Height="{StaticResource MenuItemHeight}"
+                        FontWeight="SemiBold"
+                        Header="Open app" />
+                    <MenuItem x:Name="menuConnectToggle" Height="{StaticResource MenuItemHeight}" />
+                    <MenuItem
                         Visibility="Collapsed"
                         x:Name="menuSystemProxyClear"
                         Height="{StaticResource MenuItemHeight}"
@@ -222,23 +228,28 @@
                     </MenuItem>
                     <Separator Visibility="Collapsed" />
                     <MenuItem
+                        Visibility="Collapsed"
                         x:Name="menuAddServerViaClipboard2"
                         Height="{StaticResource MenuItemHeight}"
                         Header="{x:Static resx:ResUI.menuAddServerViaClipboard}" />
                     <MenuItem
+                        Visibility="Collapsed"
                         x:Name="menuAddServerViaScan2"
                         Height="{StaticResource MenuItemHeight}"
                         Header="{x:Static resx:ResUI.menuAddServerViaScan}" />
                     <MenuItem
+                        Visibility="Collapsed"
                         x:Name="menuSubUpdate2"
                         Height="{StaticResource MenuItemHeight}"
                         Header="{x:Static resx:ResUI.menuSubUpdate}" />
                     <MenuItem
+                        Visibility="Collapsed"
                         x:Name="menuSubUpdateViaProxy2"
                         Height="{StaticResource MenuItemHeight}"
                         Header="{x:Static resx:ResUI.menuSubUpdateViaProxy}" />
-                    <Separator />
+                    <Separator Visibility="Collapsed" />
                     <MenuItem
+                        Visibility="Collapsed"
                         x:Name="menuCopyProxyCmdToClipboard"
                         Height="{StaticResource MenuItemHeight}"
                         Header="{x:Static resx:ResUI.menuCopyProxyCmdToClipboard}" />

@@ -1,3 +1,4 @@
+using ServiceLib.Handler.SysProxy;
 using System.Drawing;
 using System.Windows.Media.Imaging;
 
@@ -13,14 +14,9 @@ public sealed class WindowsManager
     {
         try
         {
-            var index = (int)config.SystemProxyItem.SysProxyType;
-
-            //Load from routing setting
-            var createdIcon = await GetNotifyIcon4Routing(config);
-            if (createdIcon != null)
-            {
-                return createdIcon;
-            }
+            // Grey V = disconnected, accent V = connected.
+            var index = SysProxyHandler.Engaged ? 1 : 0;
+            await Task.CompletedTask;
 
             //Load from local file
             var fileName = Utils.GetPath($"NotifyIcon{index + 1}.ico");
@@ -46,7 +42,7 @@ public sealed class WindowsManager
 
     public System.Windows.Media.ImageSource GetAppIcon(Config config)
     {
-        var index = (int)config.SystemProxyItem.SysProxyType + 1;
+        var index = SysProxyHandler.Engaged ? 2 : 1;
         return BitmapFrame.Create(new Uri($"pack://application:,,,/Resources/NotifyIcon{index}.ico", UriKind.RelativeOrAbsolute));
     }
 

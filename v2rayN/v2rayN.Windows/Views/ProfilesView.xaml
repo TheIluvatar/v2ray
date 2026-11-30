@@ -31,7 +31,54 @@
                     Style="{StaticResource MaterialDesignChoiceChipPrimaryOutlineListBox}">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <TextBlock Text="{Binding Remarks}" />
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock VerticalAlignment="Center" Text="{Binding Remarks}" />
+                                <!--  Trailing "update this subscription" icon; hidden for "All" (no Id).  -->
+                                <Button
+                                    x:Name="btnUpdateSub"
+                                    Width="20"
+                                    Height="20"
+                                    Margin="6,0,-4,0"
+                                    Padding="0"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="Update subscription"
+                                    Click="BtnUpdateSub_Click"
+                                    Cursor="Hand"
+                                    Foreground="{DynamicResource TextSecondaryBrush}"
+                                    Tag="{Binding Id}"
+                                    ToolTip="Update subscription">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border
+                                                x:Name="bd"
+                                                Background="Transparent"
+                                                CornerRadius="10">
+                                                <materialDesign:PackIcon
+                                                    Width="13"
+                                                    Height="13"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    Foreground="{TemplateBinding Foreground}"
+                                                    Kind="Autorenew" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </StackPanel>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Id}" Value="{x:Null}">
+                                    <Setter TargetName="btnUpdateSub" Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Id}" Value="">
+                                    <Setter TargetName="btnUpdateSub" Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
@@ -69,6 +116,7 @@
                     ToolTip="{x:Static resx:ResUI.MsgServerTitle}" />
 
                 <Button
+                    Visibility="Collapsed"
                     x:Name="btnAutofitColumnWidth"
                     Width="30"
                     Height="30"
@@ -84,11 +132,13 @@
                     Width="30"
                     Height="30"
                     Margin="{StaticResource MarginLeftRight4}"
+                    AutomationProperties.Name="Test delay and speed"
                     Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
-                    ToolTip="{x:Static resx:ResUI.menuFastRealPing}">
-                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="LightningBolt" />
+                    ToolTip="Test delay, then download/upload on servers that respond">
+                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="Speedometer" />
                 </Button>
                 <Button
+                    Visibility="Collapsed"
                     x:Name="menuMixedTestServer"
                     Width="30"
                     Height="30"
@@ -273,9 +323,9 @@
                         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
-                                <Setter Property="Foreground" Value="Black" />
-                                <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
+                                <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource AccentSubtleBrush}" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
@@ -287,7 +337,7 @@
                         ExName="ConfigType"
                         Header="{x:Static resx:ResUI.LvServiceType}" />
                     <base:MyDGTextColumn
-                        Width="150"
+                        Width="280"
                         Binding="{Binding Remarks}"
                         ExName="Remarks"
                         Header="{x:Static resx:ResUI.LvRemarks}" />
@@ -330,10 +380,10 @@
                         </DataGridTextColumn.ElementStyle>
                     </base:MyDGTextColumn>
                     <base:MyDGTextColumn
-                        Width="100"
+                        Width="144"
                         Binding="{Binding SpeedVal}"
                         ExName="SpeedVal"
-                        Header="{x:Static resx:ResUI.LvTestSpeed}">
+                        Header="Download / Upload">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="{x:Type TextBlock}">
                                 <Setter Property="HorizontalAlignment" Value="Right" />

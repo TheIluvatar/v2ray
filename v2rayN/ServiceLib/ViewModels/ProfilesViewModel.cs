@@ -13,6 +13,17 @@ public partial class ProfilesViewModel : MyReactiveObject
     public EventChannel<RxVoid> ReloadRequested { get; } = new();
     public EventChannel<RxVoid> RefreshServersRequested { get; } = new();
 
+    /// <summary>Trailing refresh icon on a subscription chip: update just that subscription.</summary>
+    public EventChannel<string> SubscriptionUpdateRequested { get; } = new();
+
+    public void RequestSubscriptionUpdate(string? subId)
+    {
+        if (subId.IsNotEmpty())
+        {
+            SubscriptionUpdateRequested.Publish(subId);
+        }
+    }
+
     #region private prop
 
     private string _serverFilter = string.Empty;
@@ -172,7 +183,7 @@ public partial class ProfilesViewModel : MyReactiveObject
         //servers ping
         FastRealPingCmd = ReactiveCommand.CreateFromTask(async () =>
         {
-            await ServerSpeedtest(ESpeedActionType.FastRealping);
+            await ServerSpeedtest(ESpeedActionType.SmartTest);
         });
         MixedTestServerCmd = ReactiveCommand.CreateFromTask(async () =>
         {
@@ -425,7 +436,8 @@ public partial class ProfilesViewModel : MyReactiveObject
                         Delay = t33?.Delay ?? 0,
                         Speed = t33?.Speed ?? 0,
                         DelayVal = t33?.Delay != 0 ? $"{t33?.Delay}" : string.Empty,
-                        SpeedVal = t33?.Speed > 0 ? $"{t33?.Speed}" : t33?.Message ?? string.Empty,
+                        // "24MB/6.8MB" (download/upload) when the combined test stored it.
+                        SpeedVal = t33?.Message is { } m && m.Contains('/') ? m : t33?.Speed > 0 ? $"{t33?.Speed}" : t33?.Message ?? string.Empty,
                         IpInfo = t33?.IpInfo ?? string.Empty,
                         TodayDown = t22 == null ? "" : Utils.HumanFy(t22.TodayDown),
                         TodayUp = t22 == null ? "" : Utils.HumanFy(t22.TodayUp),
@@ -731,7 +743,7 @@ public partial class ProfilesViewModel : MyReactiveObject
     public async Task ServerSpeedtest(ESpeedActionType actionType)
     {
         List<ProfileItem>? lstSelected;
-        if (actionType is ESpeedActionType.Mixedtest or ESpeedActionType.FastRealping)
+        if (actionType is ESpeedActionType.Mixedtest or ESpeedActionType.FastRealping or ESpeedActionType.SmartTest)
         {
             if (actionType == ESpeedActionType.FastRealping)
             {
