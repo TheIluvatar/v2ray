@@ -32,6 +32,17 @@ public partial class MainWindow
 
         pbTheme.Content ??= new ThemeSettingView();
 
+        togLogPanel.Checked += (_, _) => SetLogPanelExpanded(true);
+        togLogPanel.Unchecked += (_, _) => SetLogPanelExpanded(false);
+        tabMain1.PreviewMouseLeftButtonDown += (_, _) =>
+        {
+            if (togLogPanel.IsChecked != true)
+            {
+                togLogPanel.IsChecked = true;
+            }
+        };
+        SetLogPanelExpanded(false);
+
         this.WhenActivated(disposables =>
         {
             //servers
@@ -76,6 +87,12 @@ public partial class MainWindow
             this.BindCommand(ViewModel, vm => vm.RegionalPresetIranCmd, v => v.menuRegionalPresetsIran).DisposeWith(disposables);
 
             this.BindCommand(ViewModel, vm => vm.ReloadCmd, v => v.menuReload).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.ConnectCmd, v => v.btnConnect).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.ReloadCmd, v => v.btnRestart).DisposeWith(disposables);
+            this.WhenAnyValue(v => v.ViewModel.ConnectionState)
+                .ObserveOn(RxSchedulers.MainThreadScheduler)
+                .Subscribe(ApplyConnectionState)
+                .DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.BlReloadEnabled, v => v.menuReload.IsEnabled).DisposeWith(disposables);
 
             this.OneWayBind(ViewModel, vm => vm.BlNewUpdate, v => v.btnNewUpdate.Visibility).DisposeWith(disposables);
@@ -335,11 +352,7 @@ public partial class MainWindow
                 gridMain.ColumnDefinitions[0].Width = new GridLength(_config.UiItem.MainGirdHeight1, GridUnitType.Star);
                 gridMain.ColumnDefinitions[2].Width = new GridLength(_config.UiItem.MainGirdHeight2, GridUnitType.Star);
             }
-            else if (_config.UiItem.MainGirdOrientation == EGirdOrientation.Vertical)
-            {
-                gridMain1.RowDefinitions[0].Height = new GridLength(_config.UiItem.MainGirdHeight1, GridUnitType.Star);
-                gridMain1.RowDefinitions[2].Height = new GridLength(_config.UiItem.MainGirdHeight2, GridUnitType.Star);
-            }
+
         }
     }
 
@@ -351,14 +364,13 @@ public partial class MainWindow
         {
             ConfigTextHandler.SaveMainGirdHeight(gridMain.ColumnDefinitions[0].ActualWidth, gridMain.ColumnDefinitions[2].ActualWidth);
         }
-        else if (_config.UiItem.MainGirdOrientation == EGirdOrientation.Vertical)
-        {
-            ConfigTextHandler.SaveMainGirdHeight(gridMain1.RowDefinitions[0].ActualHeight, gridMain1.RowDefinitions[2].ActualHeight);
-        }
+
     }
 
     private void UpdateLayout(EGirdOrientation orientation)
     {
+        // This build always uses the stacked layout: server list on top, collapsible log panel below.
+        orientation = EGirdOrientation.Vertical;
         var currentLayoutDisposables = new MultipleDisposable();
         _layoutBindingsDisposable.Create(currentLayoutDisposables);
 
@@ -427,6 +439,70 @@ public partial class MainWindow
         }
 
         RestoreUI();
+    }
+
+    private void SetLogPanelExpanded(bool expanded)
+    {
+        var rows = gridMain1.RowDefinitions;
+        if (expanded)
+        {
+            rows[0].Height = new GridLength(2, GridUnitType.Star);
+            rows[1].Height = new GridLength(8);
+            rows[2].Height = new GridLength(1, GridUnitType.Star);
+            tabMain1.MaxHeight = double.PositiveInfinity;
+            splitLogPanel.Visibility = Visibility.Visible;
+            iconLogPanel.Kind = PackIconKind.ChevronDown;
+        }
+        else
+        {
+            rows[0].Height = new GridLength(1, GridUnitType.Star);
+            rows[1].Height = new GridLength(0);
+            rows[2].Height = GridLength.Auto;
+            tabMain1.MaxHeight = 40;
+            splitLogPanel.Visibility = Visibility.Collapsed;
+            iconLogPanel.Kind = PackIconKind.ChevronUp;
+        }
+    }
+
+    private void ApplyConnectionState(EConnectionState state)
+    {
+        // Filled accent for actions that start something, outlined for Disconnect, red for a failure.
+        btnConnect.ClearValue(BackgroundProperty);
+        btnConnect.ClearValue(ForegroundProperty);
+        btnConnect.ClearValue(BorderBrushProperty);
+        btnConnect.BorderThickness = new Thickness(0);
+        dotConnected.Visibility = Visibility.Collapsed;
+
+        switch (state)
+        {
+            case EConnectionState.Connecting:
+                iconConnect.Kind = PackIconKind.Loading;
+                txtConnect.Text = "Connecting…";
+                btnConnect.SetResourceReference(BackgroundProperty, "AccentHoverBrush");
+                break;
+
+            case EConnectionState.Connected:
+                iconConnect.Kind = PackIconKind.Power;
+                txtConnect.Text = "Disconnect";
+                btnConnect.SetResourceReference(BackgroundProperty, "LayerBrush");
+                btnConnect.SetResourceReference(ForegroundProperty, "AccentBrush");
+                btnConnect.SetResourceReference(BorderBrushProperty, "AccentBrush");
+                btnConnect.BorderThickness = new Thickness(1.5);
+                break;
+
+            case EConnectionState.Failed:
+                iconConnect.Kind = PackIconKind.Restore;
+                txtConnect.Text = "Try again";
+                btnConnect.SetResourceReference(BackgroundProperty, "StatusDangerBrush");
+                break;
+
+            default:
+                iconConnect.Kind = PackIconKind.Power;
+                txtConnect.Text = "Connect";
+                break;
+        }
+        System.Windows.Automation.AutomationProperties.SetName(btnConnect, txtConnect.Text);
+        btnRestart.Visibility = state == EConnectionState.Connected ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void AddHelpMenuItem()

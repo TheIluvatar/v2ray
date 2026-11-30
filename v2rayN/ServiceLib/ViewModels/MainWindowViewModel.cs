@@ -84,6 +84,14 @@ public partial class MainWindowViewModel : MyReactiveObject
 
     [Reactive] public partial EGirdOrientation MainGirdOrientation { get; set; }
 
+    /// <summary>Connect / Connecting / Disconnect / Try again.</summary>
+    public ReactiveCommand<RxVoid, RxVoid> ConnectCmd { get; }
+
+    [Reactive] public partial EConnectionState ConnectionState { get; set; }
+
+    /// <summary>True between Connect and Disconnect. While false, Reload never starts the core.</summary>
+    private bool _connected;
+
     #endregion Menu
 
     #region Init
@@ -240,6 +248,11 @@ public partial class MainWindowViewModel : MyReactiveObject
             await Reload();
         });
 
+        ConnectCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await ToggleConnectionAsync();
+        }, this.WhenAnyValue(x => x.ConnectionState, s => s != EConnectionState.Connecting));
+
         RegionalPresetDefaultCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             await ApplyRegionalPreset(EPresetType.Default);
@@ -339,10 +352,73 @@ public partial class MainWindowViewModel : MyReactiveObject
         }
         await RefreshServersDispatcherAsync();
 
-        await Reload();
+        // Always start disconnected: nothing runs until the user presses Connect.
+        // If the last session crashed while connected, put Windows' proxy back first.
+        SysProxyHandler.Engaged = false;
+        SysProxySnapshot.Restore();
+        ConnectionState = EConnectionState.Disconnected;
     }
 
     #endregion Init
+
+    #region Connection
+
+    private async Task ToggleConnectionAsync()
+    {
+        switch (ConnectionState)
+        {
+            case EConnectionState.Connected:
+                await DisconnectAsync();
+                break;
+
+            case EConnectionState.Disconnected:
+            case EConnectionState.Failed:
+                await ConnectAsync();
+                break;
+        }
+    }
+
+    public async Task ConnectAsync()
+    {
+        ConnectionState = EConnectionState.Connecting;
+        // Remember the real (un-tunneled) IP so leaks can be detected once connected.
+        await StatusBarViewModel.CaptureRealIpAsync();
+        SysProxySnapshot.Capture();
+        SysProxyHandler.Engaged = true;
+        _connected = true;
+
+        var ok = await ReloadAsync();
+        if (ok == true)
+        {
+            ConnectionState = EConnectionState.Connected;
+            return;
+        }
+
+        // Roll back fully so a failed attempt never leaves the internet broken.
+        await StopEverythingAsync();
+        ConnectionState = EConnectionState.Failed;
+    }
+
+    public async Task DisconnectAsync()
+    {
+        await StopEverythingAsync();
+        ConnectionState = EConnectionState.Disconnected;
+    }
+
+    private async Task StopEverythingAsync()
+    {
+        _connected = false;
+        SysProxyHandler.Engaged = false;
+        await Task.Run(async () =>
+        {
+            await CoreManager.Instance.CoreStop();
+            SysProxySnapshot.Restore();
+        });
+        StatusBarViewModel.OnDisconnected();
+    }
+
+    #endregion Connection
+
 
     #region Actions
 
@@ -656,18 +732,40 @@ public partial class MainWindowViewModel : MyReactiveObject
 
     public async Task Reload()
     {
+        _ = await ReloadAsync();
+    }
+
+    /// <summary>
+    /// (Re)start the core for the selected server. Only does anything while connected.
+    /// Returns true if the server answered, false if it failed, null if skipped.
+    /// </summary>
+    private async Task<bool?> ReloadAsync()
+    {
+        if (!_connected)
+        {
+            // Settings changes etc. request reloads; while disconnected nothing may run.
+            return null;
+        }
+
+        var waitForSlot = ConnectionState == EConnectionState.Connecting;
         //If there are unfinished reload job, marked with next job.
-        if (!await _reloadSemaphore.WaitAsync(0))
+        if (waitForSlot)
+        {
+            await _reloadSemaphore.WaitAsync();
+        }
+        else if (!await _reloadSemaphore.WaitAsync(0))
         {
             _hasNextReloadJob = true;
-            return;
+            return null;
         }
 
         if (DesignMode)
         {
             _reloadSemaphore.Release();
-            return;
+            return null;
         }
+
+        bool? available = null;
 
         try
         {
@@ -684,12 +782,12 @@ public partial class MainWindowViewModel : MyReactiveObject
             if (profileItem == null)
             {
                 NoticeManager.Instance.Enqueue(ResUI.CheckServerSettings);
-                return;
+                return available = false;
             }
             var allResult = await CoreConfigContextBuilder.BuildAll(_config, profileItem);
             if (NoticeManager.Instance.NotifyValidatorResult(allResult.CombinedValidatorResult) && !allResult.Success)
             {
-                return;
+                return available = false;
             }
 
             await Task.Run(async () =>
@@ -698,21 +796,22 @@ public partial class MainWindowViewModel : MyReactiveObject
                 await SysProxyHandler.UpdateSysProxy(_config, false);
                 await Task.Delay(1000);
             });
-            RxSchedulers.MainThreadScheduler.Schedule(async () =>
+            // Awaited (not fire-and-forget) so Connect knows whether the server really answered.
+            var result = await StatusBarViewModel.TestServerAvailability();
+            available = result is { Time: > 0 };
+            if (result != null && profileItem.IndexId.IsNotEmpty())
             {
-                var result = await StatusBarViewModel.TestServerAvailability();
-                if (result == null || profileItem.IndexId.IsNullOrEmpty())
-                {
-                    return;
-                }
-
                 await ProfilesViewModel.SetSpeedTestResult(new()
                 {
                     IndexId = profileItem.IndexId,
                     IpInfo = result.Ip,
                     Delay = result.Time > 0 ? result.Time.ToString() : null
                 });
-            });
+            }
+            if (available == true)
+            {
+                StatusBarViewModel.OnConnected();
+            }
 
             var showClashUI = AppManager.Instance.IsRunningCore(ECoreType.sing_box);
             if (showClashUI)
@@ -730,6 +829,7 @@ public partial class MainWindowViewModel : MyReactiveObject
             }
 
             ReloadResult(showClashUI);
+            return available;
         }
         finally
         {

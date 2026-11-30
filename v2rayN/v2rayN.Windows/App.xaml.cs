@@ -1,3 +1,4 @@
+using ServiceLib.Handler.SysProxy;
 using v2rayN.Manager;
 using v2rayN.Views;
 
@@ -50,6 +51,7 @@ public partial class App
             .BuildApp();
 
         base.OnStartup(e);
+        DesignTokens.Apply(false);
 
         var mainWindowViewModel = new MainWindowViewModel();
         var viewFor = SimpleViewLocator.Instance.ResolveView(mainWindowViewModel);
@@ -82,6 +84,8 @@ public partial class App
     protected override void OnExit(ExitEventArgs e)
     {
         Logging.SaveLog("OnExit");
+        // Last line of defence: never leave Windows pointing at a proxy that is about to die.
+        SysProxySnapshot.Restore();
         base.OnExit(e);
         Process.GetCurrentProcess().Kill();
     }

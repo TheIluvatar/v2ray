@@ -21,6 +21,7 @@
             Mode="Standard">
             <DockPanel>
                 <StackPanel
+                    Visibility="Collapsed"
                     Margin="{StaticResource MarginLeftRight8}"
                     VerticalAlignment="Center"
                     DockPanel.Dock="Right">
@@ -36,6 +37,7 @@
                 </StackPanel>
 
                 <StackPanel
+                    Visibility="Collapsed"
                     Width="Auto"
                     Margin="{StaticResource MarginLeftRight8}"
                     VerticalAlignment="Center"
@@ -45,12 +47,54 @@
                     <TextBlock x:Name="txtInboundLanDisplay" Style="{StaticResource StatusbarItem}" />
                 </StackPanel>
 
+                <!--  Public IP · country, plus IP-leak / weak-security warnings.  -->
+                <StackPanel
+                    Margin="12,0,8,0"
+                    VerticalAlignment="Center"
+                    DockPanel.Dock="Left"
+                    Orientation="Horizontal">
+                    <materialDesign:PackIcon
+                        Width="16"
+                        Height="16"
+                        Margin="0,0,8,0"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource TextSecondaryBrush}"
+                        Kind="Web" />
+                    <TextBlock
+                        x:Name="txtConnectionInfo"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource TextSecondaryBrush}"
+                        Style="{StaticResource StatusbarItem}" />
+                    <StackPanel
+                        x:Name="spWarning"
+                        Margin="16,0,0,0"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal"
+                        Visibility="Collapsed">
+                        <materialDesign:PackIcon
+                            Width="16"
+                            Height="16"
+                            Margin="0,0,6,0"
+                            VerticalAlignment="Center"
+                            Foreground="{DynamicResource StatusDangerBrush}"
+                            Kind="AlertOutline" />
+                        <TextBlock
+                            x:Name="txtWarning"
+                            MaxWidth="560"
+                            VerticalAlignment="Center"
+                            Foreground="{DynamicResource StatusDangerBrush}"
+                            Style="{StaticResource StatusbarItem}"
+                            TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </StackPanel>
+
                 <StackPanel
                     x:Name="spEnableTun"
                     Width="Auto"
                     Margin="{StaticResource MarginLeftRight8}"
+                    HorizontalAlignment="Right"
                     VerticalAlignment="Center"
-                    DockPanel.Dock="Left"
+                    DockPanel.Dock="Right"
                     Orientation="Horizontal">
                     <TextBlock
                         Margin="{StaticResource MarginLeftRight8}"
@@ -66,6 +110,7 @@
                 </StackPanel>
 
                 <StackPanel
+                    Visibility="Collapsed"
                     Margin="{StaticResource MarginLeftRight8}"
                     VerticalAlignment="Center"
                     DockPanel.Dock="Left"
@@ -95,7 +140,8 @@
                         Style="{StaticResource MaterialDesignFloatingHintComboBox}" />
                 </StackPanel>
 
-                <StackPanel Margin="{StaticResource MarginLeftRight8}" VerticalAlignment="Center">
+                <StackPanel
+                    Visibility="Collapsed" Margin="{StaticResource MarginLeftRight8}" VerticalAlignment="Center">
                     <TextBlock x:Name="txtRunningServerDisplay" Style="{StaticResource StatusbarItem}" />
                     <Border Margin="1" />
                     <TextBlock x:Name="txtRunningInfoDisplay" Style="{StaticResource StatusbarItem}" />
@@ -111,6 +157,7 @@
             <tb:TaskbarIcon.ContextMenu>
                 <ContextMenu Style="{StaticResource DefContextMenu}">
                     <MenuItem
+                        Visibility="Collapsed"
                         x:Name="menuSystemProxyClear"
                         Height="{StaticResource MenuItemHeight}"
                         AutomationProperties.Name="{x:Static resx:ResUI.menuSystemProxyClear}">
@@ -126,6 +173,7 @@
                         </MenuItem.Header>
                     </MenuItem>
                     <MenuItem
+                        Visibility="Collapsed"
                         x:Name="menuSystemProxySet"
                         Height="{StaticResource MenuItemHeight}"
                         AutomationProperties.Name="{x:Static resx:ResUI.menuSystemProxySet}">
@@ -141,6 +189,7 @@
                         </MenuItem.Header>
                     </MenuItem>
                     <MenuItem
+                        Visibility="Collapsed"
                         x:Name="menuSystemProxyNothing"
                         Height="{StaticResource MenuItemHeight}"
                         AutomationProperties.Name="{x:Static resx:ResUI.menuSystemProxyNothing}">
@@ -156,6 +205,7 @@
                         </MenuItem.Header>
                     </MenuItem>
                     <MenuItem
+                        Visibility="Collapsed"
                         x:Name="menuSystemProxyPac"
                         Height="{StaticResource MenuItemHeight}"
                         AutomationProperties.Name="{x:Static resx:ResUI.menuSystemProxyPac}">
@@ -170,7 +220,7 @@
                             </StackPanel>
                         </MenuItem.Header>
                     </MenuItem>
-                    <Separator />
+                    <Separator Visibility="Collapsed" />
                     <MenuItem
                         x:Name="menuAddServerViaClipboard2"
                         Height="{StaticResource MenuItemHeight}"

@@ -5,11 +5,26 @@ public static class SysProxyHandler
     private static readonly string _tag = "SysProxyHandler";
     private static readonly Lazy<PacManager> _pacManager = new(() => new PacManager());
 
+    /// <summary>
+    /// Windows: true only between Connect and Disconnect. While false, nothing in the app may
+    /// touch Windows' proxy settings; Disconnect and exit restore them via <see cref="SysProxySnapshot"/>.
+    /// </summary>
+    public static bool Engaged { get; set; }
+
     public static async Task<bool> UpdateSysProxy(Config config, bool forceDisable)
     {
         var type = config.SystemProxyItem.SysProxyType;
 
-        if (forceDisable && type != ESysProxyType.Unchanged)
+        if (Utils.IsWindows())
+        {
+            if (!Engaged || forceDisable)
+            {
+                return true;
+            }
+            // Connected means full system proxy.
+            type = ESysProxyType.ForcedChange;
+        }
+        else if (forceDisable && type != ESysProxyType.Unchanged)
         {
             type = ESysProxyType.ForcedClear;
         }

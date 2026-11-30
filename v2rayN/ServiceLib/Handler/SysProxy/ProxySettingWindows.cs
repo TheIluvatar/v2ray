@@ -202,7 +202,7 @@ public static class ProxySettingWindows
     /// </summary>
     /// <returns>A list of RAS connection names. May be empty list if no dial up connection.</returns>
     /// <exception cref="ApplicationException">Error message with win32 error code</exception>
-    private static IEnumerable<string> EnumerateRasEntries()
+    internal static IEnumerable<string> EnumerateRasEntries()
     {
         var entries = 0;
         // attempt to query with 1 entry buffer

@@ -1,6 +1,7 @@
 using MaterialDesignColors;
 using MaterialDesignColors.ColorManipulation;
 using MaterialDesignThemes.Wpf;
+using v2rayN.Manager;
 using Microsoft.Win32;
 
 namespace v2rayN.ViewModels;
@@ -123,6 +124,13 @@ public partial class ThemeSettingViewModel : MyReactiveObject
 
         var theme = _paletteHelper.GetTheme();
         theme.SetBaseTheme(baseTheme);
+        var isDark = theme.GetBaseTheme() == BaseTheme.Dark;
+        DesignTokens.Apply(isDark);
+        // Single brand accent; Material Design primary follows it.
+        var accent = DesignTokens.Get("Accent");
+        theme.PrimaryLight = new ColorPair(accent.Lighten());
+        theme.PrimaryMid = new ColorPair(accent);
+        theme.PrimaryDark = new ColorPair(accent.Darken());
         _paletteHelper.SetTheme(theme);
 
         WindowsUtils.SetDarkBorder(Application.Current.MainWindow, CurrentTheme);
@@ -143,6 +151,8 @@ public partial class ThemeSettingViewModel : MyReactiveObject
 
     public void ChangePrimaryColor(System.Windows.Media.Color color)
     {
+        // The brand uses one fixed accent (see DesignTokens); swatch picks are ignored.
+        color = DesignTokens.Get("Accent");
         var theme = _paletteHelper.GetTheme();
 
         theme.PrimaryLight = new ColorPair(color.Lighten());

@@ -89,12 +89,120 @@ public partial class StatusBarViewModel : MyReactiveObject
     [Reactive]
     public partial bool BlIsNonWindows { get; set; }
 
+    /// <summary>Footer: "Not connected" / "Checking…" / "185.12.4.9 · Germany".</summary>
+    [Reactive]
+    public partial string ConnectionInfoDisplay { get; set; }
+
+    /// <summary>Footer warning text (IP leak and/or weak security). Empty when all good.</summary>
+    [Reactive]
+    public partial string WarningDisplay { get; set; }
+
+    [Reactive]
+    public partial bool BlHasWarning { get; set; }
+
     #endregion UI
+
+    #region Connection info (public IP, leaks, weak security)
+
+    private PublicIpInfo? _realIp;
+    private CancellationTokenSource? _infoCts;
+
+    /// <summary>Fetch the real, un-tunneled IP. Must run before the core and system proxy are up.</summary>
+    public async Task CaptureRealIpAsync()
+    {
+        ConnectionInfoDisplay = "Connecting…";
+        _realIp = await IpCheckService.DirectAsync();
+    }
+
+    public void OnConnected()
+    {
+        _infoCts?.Cancel();
+        _infoCts = new CancellationTokenSource();
+        _ = RefreshConnectionInfoAsync(_infoCts.Token);
+    }
+
+    public void OnDisconnected()
+    {
+        _infoCts?.Cancel();
+        RxSchedulers.MainThreadScheduler.Schedule(() =>
+        {
+            ConnectionInfoDisplay = "Not connected";
+            WarningDisplay = string.Empty;
+            BlHasWarning = false;
+            RunningInfoDisplay = string.Empty;
+        });
+    }
+
+    private async Task RefreshConnectionInfoAsync(CancellationToken ct)
+    {
+        RxSchedulers.MainThreadScheduler.Schedule(() => ConnectionInfoDisplay = "Checking IP…");
+
+        var warnings = new List<string>();
+        var running = await ConfigTextHandler.GetDefaultServer();
+        warnings.AddRange(SecurityAudit.Analyze(running));
+
+        var port = AppManager.Instance.GetLocalPort(EInboundProtocol.socks);
+        var vpn = await IpCheckService.ViaTunnelAsync(port, ct);
+        if (ct.IsCancellationRequested)
+        {
+            return;
+        }
+
+        string info;
+        if (vpn == null)
+        {
+            info = "IP check failed";
+        }
+        else
+        {
+            info = vpn.Country.IsNullOrEmpty() ? vpn.Ip : $"{vpn.Ip} · {vpn.Country}";
+            if (_realIp != null && vpn.Ip == _realIp.Ip)
+            {
+                warnings.Insert(0, $"IP leak: the server shows your real IP ({_realIp.Ip}).");
+            }
+        }
+
+        if (_config.TunModeItem.EnableTun)
+        {
+            // With Tun, even proxy-ignoring traffic must come out at the VPN.
+            var direct = await IpCheckService.DirectAsync(ct);
+            if (_realIp != null && direct != null && direct.Ip == _realIp.Ip)
+            {
+                warnings.Insert(0, $"IP leak: apps bypassing the tunnel show your real IP ({_realIp.Ip}).");
+            }
+        }
+        else if (!SysProxySnapshot.IsWindowsPointingAtLocal(port))
+        {
+            warnings.Insert(0, "IP leak: Windows proxy is not pointing at the VPN, so apps connect directly.");
+        }
+
+        if (ct.IsCancellationRequested)
+        {
+            return;
+        }
+
+        foreach (var w in warnings)
+        {
+            NoticeManager.Instance.Enqueue(w);
+            NoticeManager.Instance.SendMessageEx(w);
+        }
+
+        RxSchedulers.MainThreadScheduler.Schedule(() =>
+        {
+            ConnectionInfoDisplay = info;
+            WarningDisplay = string.Join("  ·  ", warnings);
+            BlHasWarning = warnings.Count > 0;
+        });
+    }
+
+    #endregion Connection info (public IP, leaks, weak security)
 
     public StatusBarViewModel()
     {
         _config = ConfigTextHandler.Config;
         SelectedRouting = new();
+        ConnectionInfoDisplay = "Not connected";
+        WarningDisplay = string.Empty;
         RunningServerToolTipText = GetRunningServerToolTipText("-");
         BlSystemProxyPacVisible = Utils.IsWindows();
         BlIsNonWindows = Utils.IsNonWindows();

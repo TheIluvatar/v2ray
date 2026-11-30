@@ -20,6 +20,7 @@ public class MaterialDesignFonts
         catch
         {
         }
-        MyFont ??= new FontFamily("Microsoft YaHei");
+        // Windows 11 default UI font, with fallbacks for Windows 10 and CJK text.
+        MyFont ??= new FontFamily("Segoe UI Variable Text, Segoe UI, Microsoft YaHei");
     }
 }

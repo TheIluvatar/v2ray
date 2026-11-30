@@ -39,6 +39,10 @@ public partial class StatusBarView
             this.OneWayBind(ViewModel, vm => vm.NotifyLeftClickCmd, v => v.tbNotify.LeftClickCommand).DisposeWith(disposables);
 
             //status bar
+            this.OneWayBind(ViewModel, vm => vm.ConnectionInfoDisplay, v => v.txtConnectionInfo.Text).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.WarningDisplay, v => v.txtWarning.Text).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.WarningDisplay, v => v.txtWarning.ToolTip).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.BlHasWarning, v => v.spWarning.Visibility).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.InboundDisplay, v => v.txtInboundDisplay.Text).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.InboundLanDisplay, v => v.txtInboundLanDisplay.Text).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.RunningServerDisplay, v => v.txtRunningServerDisplay.Text).DisposeWith(disposables);

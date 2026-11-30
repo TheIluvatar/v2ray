@@ -121,7 +121,16 @@ public sealed class AppManager
         {
             Logging.SaveLog("AppExitAsync Begin");
 
-            await SysProxyHandler.UpdateSysProxy(CurrentConfig, true);
+            if (Utils.IsWindows())
+            {
+                // Closing the app = Disconnect: stop the core and put Windows back the way it was.
+                SysProxyHandler.Engaged = false;
+                SysProxySnapshot.Restore();
+            }
+            else
+            {
+                await SysProxyHandler.UpdateSysProxy(CurrentConfig, true);
+            }
             AppEvents.AppExitRequested.Publish();
             await Task.Delay(50); //Wait for AppExitRequested to be processed
 
