@@ -56,15 +56,11 @@ public sealed class CoreInfoManager
 
         if (RuntimeInformation.ProcessArchitecture != Architecture.X86)
         {
-            if (IsCheckUpdateSupported(ECoreType.v2rayN))
-            {
-                lst.Add(ECoreType.v2rayN);
-            }
-
+            // Custom build: never self-update from stock v2rayN releases (it would overwrite
+            // the customizations), and only keep the two engines this build ships with.
             if (!(Utils.IsWindows() && Environment.OSVersion.Version.Major < 10))
             {
                 lst.Add(ECoreType.Xray);
-                lst.Add(ECoreType.mihomo);
                 lst.Add(ECoreType.sing_box);
             }
         }
@@ -76,7 +72,7 @@ public sealed class CoreInfoManager
     {
         return type switch
         {
-            ECoreType.v2rayN => !Utils.IsPackagedInstall(),
+            ECoreType.v2rayN => false,
             ECoreType.Xray => true,
             ECoreType.mihomo => true,
             ECoreType.sing_box => true,

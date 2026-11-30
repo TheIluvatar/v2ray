@@ -134,15 +134,16 @@ public class TaskManager
     {
         Logging.SaveLog("Execute check update");
 
-        using var downloadService = await DownloadService.CreateDownloadServiceWithCheck(_config.CheckUpdateItem.UpdateViaProxy);
+        // Through the VPN only while connected; otherwise direct (nothing else is running).
+        using var downloadService = await DownloadService.CreateDownloadServiceWithCheck(SysProxyHandler.Engaged && _config.CheckUpdateItem.UpdateViaProxy);
         var updateService = new UpdateService(downloadService, _config, async (success, msg) => await Task.CompletedTask);
 
+        // Silent: no popup. Results go to the log; the toolbar "Update" button appears instead.
         var msgs = await updateService.CheckHasUpdateOnlyAll();
         foreach (var msg in msgs)
         {
-            await _updateFunc?.Invoke(false, msg);
+            Logging.SaveLog(msg);
         }
-        NoticeManager.Instance.Enqueue(string.Join("\n", msgs));
 
         if (msgs.Count > 0)
         {

@@ -15,6 +15,43 @@ public partial class CheckUpdateViewModel : MyReactiveObject
 
     [Reactive] public partial bool EnableUpdateViaProxy { get; set; }
 
+    /// <summary>True while the one-click update is downloading/installing.</summary>
+    [Reactive] public partial bool IsUpdating { get; set; }
+
+    /// <summary>
+    /// The toolbar "Update" button: download and install Xray, sing-box and the geo/rule files
+    /// in one go, no dialog. The core restarts automatically if you're connected.
+    /// </summary>
+    public async Task UpdateAllSilentlyAsync()
+    {
+        if (IsUpdating)
+        {
+            return;
+        }
+        IsUpdating = true;
+        try
+        {
+            EnableUpdateViaProxy = SysProxyHandler.Engaged && _config.CheckUpdateItem.UpdateViaProxy;
+            RefreshCheckUpdateItems(true);
+            foreach (var model in CheckUpdateModels)
+            {
+                model.IsSelected = true;
+            }
+            await Task.Run(CheckUpdateTask);
+            NoticeManager.Instance.SendMessageEx("Engines and data files are up to date.");
+            AppEvents.HasUpdateNotified.Publish(false);
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog(_tag, ex);
+            NoticeManager.Instance.SendMessageEx($"Update failed: {ex.Message}");
+        }
+        finally
+        {
+            IsUpdating = false;
+        }
+    }
+
     public CheckUpdateViewModel()
     {
         _config = ConfigTextHandler.Config;

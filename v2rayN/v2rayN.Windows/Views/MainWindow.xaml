@@ -290,6 +290,10 @@
                                         Header="{x:Static resx:ResUI.menuRegionalPresetsIran}" />
                                 </MenuItem>
                                 <MenuItem
+                                    x:Name="menuUpdateEngines"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="Update engines and data" />
+                                <MenuItem
                                     x:Name="menuBackupAndRestore"
                                     Height="{StaticResource MenuItemHeight}"
                                     Header="{x:Static resx:ResUI.menuBackupAndRestore}" />
@@ -374,12 +378,22 @@
                             <ContentControl x:Name="pbTheme" />
                         </materialDesign:PopupBox>
 
+                        <!--  Appears when Xray / sing-box / geo data have updates; one click installs everything.  -->
                         <Button
                             x:Name="btnNewUpdate"
                             Margin="{StaticResource MarginLeftRight8}"
-                            Content="{x:Static resx:ResUI.menuNewUpdate}"
+                            AutomationProperties.Name="Update"
                             Style="{StaticResource DefButton}"
-                            Visibility="Hidden" />
+                            ToolTip="Download and install the latest Xray, sing-box and routing data"
+                            Visibility="Hidden">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon
+                                    Margin="0,0,6,0"
+                                    VerticalAlignment="Center"
+                                    Kind="Download" />
+                                <TextBlock x:Name="txtNewUpdate" Text="Update" />
+                            </StackPanel>
+                        </Button>
                     </ToolBar>
                 </ToolBarTray>
 

@@ -27,7 +27,8 @@ public partial class MainWindow
         menuPromotion.Click += MenuPromotion_Click;
         menuClose.Click += MenuClose_Click;
         menuCheckUpdate.Click += MenuCheckUpdate_Click;
-        btnNewUpdate.Click += MenuCheckUpdate_Click;
+        btnNewUpdate.Click += async (_, _) => await UpdateEnginesAsync();
+        menuUpdateEngines.Click += async (_, _) => await UpdateEnginesAsync();
         menuBackupAndRestore.Click += MenuBackupAndRestore_Click;
 
         pbTheme.Content ??= new ThemeSettingView();
@@ -291,6 +292,30 @@ public partial class MainWindow
         }
 
         ShowHideWindow(true);
+    }
+
+    /// <summary>One click, no dialog: update Xray, sing-box and geo/rule files.</summary>
+    private async Task UpdateEnginesAsync()
+    {
+        if (ViewModel?.CheckUpdateViewModel is not { } vm || vm.IsUpdating)
+        {
+            return;
+        }
+        btnNewUpdate.IsEnabled = false;
+        menuUpdateEngines.IsEnabled = false;
+        txtNewUpdate.Text = "Updating…";
+        btnNewUpdate.Visibility = Visibility.Visible;
+        try
+        {
+            await vm.UpdateAllSilentlyAsync();
+        }
+        finally
+        {
+            txtNewUpdate.Text = "Update";
+            btnNewUpdate.IsEnabled = true;
+            menuUpdateEngines.IsEnabled = true;
+            btnNewUpdate.Visibility = ViewModel.BlNewUpdate ? Visibility.Visible : Visibility.Hidden;
+        }
     }
 
     private void MenuCheckUpdate_Click(object sender, RoutedEventArgs e)
