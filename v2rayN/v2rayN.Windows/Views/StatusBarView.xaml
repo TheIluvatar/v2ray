@@ -54,13 +54,7 @@
                     VerticalAlignment="Center"
                     DockPanel.Dock="Left"
                     Orientation="Horizontal">
-                    <materialDesign:PackIcon
-                        Width="16"
-                        Height="16"
-                        Margin="0,0,8,0"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource TextSecondaryBrush}"
-                        Kind="Web" />
+                    <base:LucideIcon Margin="0,0,8,0" VerticalAlignment="Center" Icon="globe" Size="16" Stroke="{DynamicResource TextSecondaryBrush}" />
                     <TextBlock
                         x:Name="txtConnectionInfo"
                         VerticalAlignment="Center"
@@ -72,13 +66,7 @@
                         VerticalAlignment="Center"
                         Orientation="Horizontal"
                         Visibility="Collapsed">
-                        <materialDesign:PackIcon
-                            Width="16"
-                            Height="16"
-                            Margin="0,0,6,0"
-                            VerticalAlignment="Center"
-                            Foreground="{DynamicResource StatusDangerBrush}"
-                            Kind="AlertOutline" />
+                        <base:LucideIcon Margin="0,0,6,0" VerticalAlignment="Center" Icon="triangle-exclamation-point" Size="16" Stroke="{DynamicResource StatusDangerBrush}" />
                         <TextBlock
                             x:Name="txtWarning"
                             MaxWidth="560"

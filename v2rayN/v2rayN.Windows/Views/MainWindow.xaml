@@ -107,16 +107,9 @@
                             <MenuItem Padding="{StaticResource MarginLeftRight8}" AutomationProperties.Name="Configs">
                                 <MenuItem.Header>
                                     <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon
-                                            Margin="{StaticResource MarginRight8}"
-                                            VerticalAlignment="Center"
-                                            Kind="Server" />
+                                        <base:LucideIcon Margin="{StaticResource MarginRight8}" VerticalAlignment="Center" Icon="server" Size="16" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Control}}" />
                                         <TextBlock Text="Configs" />
-                                        <materialDesign:PackIcon
-                                            Margin="8,0,0,0"
-                                            VerticalAlignment="Center"
-                                            Kind="ChevronDown"
-                                            Opacity="0.6" />
+                                        <base:LucideIcon Margin="8,0,0,0" VerticalAlignment="Center" Opacity="0.6" Icon="chevron-down" Size="16" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Control}}" />
                                     </StackPanel>
                                 </MenuItem.Header>
                                 <MenuItem Header="Import" Style="{StaticResource MenuSectionHeader}" />
@@ -229,16 +222,9 @@
                             <MenuItem Padding="{StaticResource MarginLeftRight8}" AutomationProperties.Name="{x:Static resx:ResUI.menuSetting}">
                                 <MenuItem.Header>
                                     <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon
-                                            Margin="{StaticResource MarginRight8}"
-                                            VerticalAlignment="Center"
-                                            Kind="SettingsOutline" />
+                                        <base:LucideIcon Margin="{StaticResource MarginRight8}" VerticalAlignment="Center" Icon="settings" Size="16" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Control}}" />
                                         <TextBlock Text="{x:Static resx:ResUI.menuSetting}" />
-                                        <materialDesign:PackIcon
-                                            Margin="8,0,0,0"
-                                            VerticalAlignment="Center"
-                                            Kind="ChevronDown"
-                                            Opacity="0.6" />
+                                        <base:LucideIcon Margin="8,0,0,0" VerticalAlignment="Center" Opacity="0.6" Icon="chevron-down" Size="16" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Control}}" />
                                     </StackPanel>
                                 </MenuItem.Header>
                                 <MenuItem
@@ -374,7 +360,12 @@
                             Padding="-2"
                             HorizontalAlignment="Right"
                             StaysOpen="True"
+                            AutomationProperties.Name="Theme"
+                            ToolTip="Theme"
                             Style="{StaticResource MaterialDesignToolForegroundPopupBox}">
+                            <materialDesign:PopupBox.ToggleContent>
+                                <base:LucideIcon Margin="8" Icon="sun-moon" Size="16" Stroke="{DynamicResource TextPrimaryBrush}" />
+                            </materialDesign:PopupBox.ToggleContent>
                             <ContentControl x:Name="pbTheme" />
                         </materialDesign:PopupBox>
 
@@ -387,10 +378,7 @@
                             ToolTip="Download and install the latest Xray, sing-box and routing data"
                             Visibility="Hidden">
                             <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    Margin="0,0,6,0"
-                                    VerticalAlignment="Center"
-                                    Kind="Download" />
+                                <base:LucideIcon Margin="0,0,6,0" VerticalAlignment="Center" Icon="download" Size="16" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Control}}" />
                                 <TextBlock x:Name="txtNewUpdate" Text="Update" />
                             </StackPanel>
                         </Button>
@@ -417,13 +405,22 @@
                             <TabItem x:Name="tabClashConnections" Header="{x:Static resx:ResUI.TbConnections}" />
                         </TabControl>
                     </Grid>
-                    <Grid x:Name="gridMain1" Visibility="Collapsed">
+                    <Grid x:Name="gridMain1" Background="{DynamicResource AppBgBrush}" Visibility="Collapsed">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="1*" />
                             <RowDefinition Height="0" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <ContentControl x:Name="tabProfiles1" Grid.Row="0" />
+                        <!--  Card surface (Figma: bg/layer, border/default, radius/md).  -->
+                        <Border
+                            Grid.Row="0"
+                            Margin="8,8,8,4"
+                            Background="{DynamicResource LayerBrush}"
+                            BorderBrush="{DynamicResource BorderDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                            <ContentControl x:Name="tabProfiles1" Margin="1" />
+                        </Border>
                         <GridSplitter
                             x:Name="splitLogPanel"
                             Grid.Row="1"
@@ -431,7 +428,14 @@
                             Visibility="Collapsed" />
 
                         <!--  Log panel: collapsed to its tab row by default; chevron or a tab click expands it.  -->
-                        <Grid Grid.Row="2">
+                        <Border
+                            Grid.Row="2"
+                            Margin="8,4,8,8"
+                            Background="{DynamicResource LayerBrush}"
+                            BorderBrush="{DynamicResource BorderDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                        <Grid>
                             <TabControl
                                 x:Name="tabMain1"
                                 MaxHeight="40"
@@ -450,9 +454,10 @@
                                 AutomationProperties.Name="Show or hide log panel"
                                 Style="{StaticResource MaterialDesignFlatToggleButton}"
                                 ToolTip="Show or hide log panel">
-                                <materialDesign:PackIcon x:Name="iconLogPanel" Kind="ChevronUp" />
+                                <base:LucideIcon x:Name="iconLogPanel" Icon="chevron-up" Size="16" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Control}}" />
                             </ToggleButton>
                         </Grid>
+                        </Border>
 
                         <!--  Primary action: Connect / Connecting / Disconnect / Try again.  -->
                         <StackPanel
@@ -475,10 +480,7 @@
                             Style="{StaticResource ConnectFab}"
                             ToolTip="Restart"
                             Visibility="Collapsed">
-                            <materialDesign:PackIcon
-                                Width="20"
-                                Height="20"
-                                Kind="Autorenew" />
+                            <base:LucideIcon Icon="refresh-cw" Size="20" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Control}}" />
                         </Button>
                         <Button
                             x:Name="btnConnect"
@@ -495,12 +497,7 @@
                                     Stroke="{DynamicResource TextOnAccentBrush}"
                                     StrokeThickness="1.5"
                                     Visibility="Collapsed" />
-                                <materialDesign:PackIcon
-                                    x:Name="iconConnect"
-                                    Width="20"
-                                    Height="20"
-                                    VerticalAlignment="Center"
-                                    Kind="Power" />
+                                <base:LucideIcon x:Name="iconConnect" VerticalAlignment="Center" Icon="power" Size="20" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Control}}" />
                                 <TextBlock
                                     x:Name="txtConnect"
                                     Margin="8,0,0,0"
@@ -520,7 +517,7 @@
                             <TabItem x:Name="tabProfiles2">
                                 <TabItem.Header>
                                     <StackPanel>
-                                        <materialDesign:PackIcon HorizontalAlignment="Center" Kind="Server" />
+                                        <base:LucideIcon HorizontalAlignment="Center" Icon="server" Size="16" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Control}}" />
                                         <TextBlock
                                             HorizontalAlignment="Center"
                                             Style="{StaticResource ToolbarTextBlock}"

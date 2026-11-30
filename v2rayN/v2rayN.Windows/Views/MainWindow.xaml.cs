@@ -476,7 +476,7 @@ public partial class MainWindow
             rows[2].Height = new GridLength(1, GridUnitType.Star);
             tabMain1.MaxHeight = double.PositiveInfinity;
             splitLogPanel.Visibility = Visibility.Visible;
-            iconLogPanel.Kind = PackIconKind.ChevronDown;
+            iconLogPanel.Icon = "chevron-down";
         }
         else
         {
@@ -485,7 +485,7 @@ public partial class MainWindow
             rows[2].Height = GridLength.Auto;
             tabMain1.MaxHeight = 40;
             splitLogPanel.Visibility = Visibility.Collapsed;
-            iconLogPanel.Kind = PackIconKind.ChevronUp;
+            iconLogPanel.Icon = "chevron-up";
         }
     }
 
@@ -501,13 +501,13 @@ public partial class MainWindow
         switch (state)
         {
             case EConnectionState.Connecting:
-                iconConnect.Kind = PackIconKind.Loading;
+                iconConnect.Icon = "loader-circle";
                 txtConnect.Text = "Connecting…";
                 btnConnect.SetResourceReference(BackgroundProperty, "AccentHoverBrush");
                 break;
 
             case EConnectionState.Connected:
-                iconConnect.Kind = PackIconKind.Power;
+                iconConnect.Icon = "power";
                 txtConnect.Text = "Disconnect";
                 btnConnect.SetResourceReference(BackgroundProperty, "LayerBrush");
                 btnConnect.SetResourceReference(ForegroundProperty, "AccentBrush");
@@ -516,13 +516,13 @@ public partial class MainWindow
                 break;
 
             case EConnectionState.Failed:
-                iconConnect.Kind = PackIconKind.Restore;
+                iconConnect.Icon = "rotate-ccw";
                 txtConnect.Text = "Try again";
                 btnConnect.SetResourceReference(BackgroundProperty, "StatusDangerBrush");
                 break;
 
             default:
-                iconConnect.Kind = PackIconKind.Power;
+                iconConnect.Icon = "power";
                 txtConnect.Text = "Connect";
                 break;
         }

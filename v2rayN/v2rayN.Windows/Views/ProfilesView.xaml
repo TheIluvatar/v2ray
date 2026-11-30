@@ -18,10 +18,45 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisConverter" />
         <conv:DelayColorConverter x:Key="DelayColorConverter" />
+        <!--  Figma: 28x28 flat icon button, radius/sm, subtle hover.  -->
+        <Style x:Key="FlatIconButton" TargetType="Button">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Margin" Value="4,0" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="Transparent" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource SubtleHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="FigmaColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="{DynamicResource LayerAltBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+        </Style>
     </UserControl.Resources>
     <Grid>
         <DockPanel>
-            <WrapPanel Margin="{StaticResource Margin4}" DockPanel.Dock="Top">
+            <WrapPanel Margin="12,8" DockPanel.Dock="Top">
                 <ListBox
                     x:Name="lstGroup"
                     MaxHeight="200"
@@ -53,13 +88,7 @@
                                                 x:Name="bd"
                                                 Background="Transparent"
                                                 CornerRadius="10">
-                                                <materialDesign:PackIcon
-                                                    Width="13"
-                                                    Height="13"
-                                                    HorizontalAlignment="Center"
-                                                    VerticalAlignment="Center"
-                                                    Foreground="{TemplateBinding Foreground}"
-                                                    Kind="Autorenew" />
+                                                <base:LucideIcon VerticalAlignment="Center" HorizontalAlignment="Center" Icon="refresh-cw" Size="13" Stroke="{TemplateBinding Foreground}" />
                                             </Border>
                                             <ControlTemplate.Triggers>
                                                 <Trigger Property="IsMouseOver" Value="True">
@@ -89,9 +118,9 @@
                     Height="30"
                     Margin="{StaticResource MarginLeftRight4}"
                     AutomationProperties.Name="{x:Static resx:ResUI.menuSubEdit}"
-                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                    Style="{StaticResource FlatIconButton}"
                     ToolTip="{x:Static resx:ResUI.menuSubEdit}">
-                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="Edit" />
+                    <base:LucideIcon VerticalAlignment="Center" Icon="pencil" Size="16" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Control}}" />
                 </Button>
                 <Button
                     x:Name="btnAddSub"
@@ -99,14 +128,14 @@
                     Height="30"
                     Margin="{StaticResource MarginLeftRight4}"
                     AutomationProperties.Name="{x:Static resx:ResUI.menuSubAdd}"
-                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                    Style="{StaticResource FlatIconButton}"
                     ToolTip="{x:Static resx:ResUI.menuSubAdd}">
-                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="Plus" />
+                    <base:LucideIcon VerticalAlignment="Center" Icon="plus" Size="16" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Control}}" />
                 </Button>
 
                 <TextBox
                     x:Name="txtServerFilter"
-                    Width="200"
+                    Width="240"
                     Margin="{StaticResource MarginLeftRight4}"
                     VerticalContentAlignment="Center"
                     materialDesign:HintAssist.Hint="{x:Static resx:ResUI.MsgServerTitle}"
@@ -122,7 +151,7 @@
                     Height="30"
                     Margin="{StaticResource MarginLeftRight4}"
                     AutomationProperties.Name="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}"
-                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                    Style="{StaticResource FlatIconButton}"
                     ToolTip="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}">
                     <materialDesign:PackIcon VerticalAlignment="Center" Kind="ArrowSplitVertical" />
                 </Button>
@@ -133,9 +162,9 @@
                     Height="30"
                     Margin="{StaticResource MarginLeftRight4}"
                     AutomationProperties.Name="Test delay and speed"
-                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                    Style="{StaticResource FlatIconButton}"
                     ToolTip="Test delay, then download/upload on servers that respond">
-                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="Speedometer" />
+                    <base:LucideIcon VerticalAlignment="Center" Icon="gauge" Size="16" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Control}}" />
                 </Button>
                 <Button
                     Visibility="Collapsed"
@@ -143,25 +172,29 @@
                     Width="30"
                     Height="30"
                     Margin="{StaticResource MarginLeftRight4}"
-                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                    Style="{StaticResource FlatIconButton}"
                     ToolTip="{x:Static resx:ResUI.menuMixedTestServer}">
-                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="Speedometer" />
+                    <base:LucideIcon VerticalAlignment="Center" Icon="gauge" Size="16" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Control}}" />
                 </Button>
             </WrapPanel>
             <DataGrid
                 x:Name="lstProfiles"
-                materialDesign:DataGridAssist.CellPadding="2,2"
+                materialDesign:DataGridAssist.CellPadding="8,0"
                 AutoGenerateColumns="False"
-                BorderThickness="1"
+                BorderThickness="0,1,0,0"
+                BorderBrush="{DynamicResource BorderDefaultBrush}"
+                ColumnHeaderStyle="{StaticResource FigmaColumnHeader}"
+                HorizontalGridLinesBrush="{DynamicResource BorderDefaultBrush}"
+                RowHeight="32"
                 CanUserAddRows="False"
                 CanUserResizeRows="False"
                 CanUserSortColumns="False"
                 EnableRowVirtualization="True"
                 Focusable="True"
-                GridLinesVisibility="All"
-                HeadersVisibility="All"
+                GridLinesVisibility="Horizontal"
+                HeadersVisibility="Column"
                 IsReadOnly="True"
-                RowHeaderWidth="40"
+                RowHeaderWidth="0"
                 Style="{StaticResource DefDataGrid}">
                 <DataGrid.InputBindings>
                     <KeyBinding Command="ApplicationCommands.NotACommand" Gesture="Ctrl+C" />
