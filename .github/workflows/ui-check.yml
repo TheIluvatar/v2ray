@@ -28,7 +28,7 @@ jobs:
           Get-ChildItem $dir -ErrorAction SilentlyContinue | Format-Table Name, Length
           if (Test-Path "$dir/snapshots.log") { Get-Content "$dir/snapshots.log" }
           Get-ChildItem out/app/guiLogs -Recurse -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName -Tail 60 }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ui-snapshots
