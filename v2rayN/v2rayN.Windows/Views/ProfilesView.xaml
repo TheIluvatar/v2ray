@@ -161,10 +161,20 @@
                     Width="30"
                     Height="30"
                     Margin="{StaticResource MarginLeftRight4}"
+                    AutomationProperties.Name="Test delay"
+                    Style="{StaticResource FlatIconButton}"
+                    ToolTip="Test delay">
+                    <base:LucideIcon VerticalAlignment="Center" Icon="gauge" Size="16" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Control}}" />
+                </Button>
+                <Button
+                    x:Name="btnSpeedTest"
+                    Width="30"
+                    Height="30"
+                    Margin="{StaticResource MarginLeftRight4}"
                     AutomationProperties.Name="Test delay and speed"
                     Style="{StaticResource FlatIconButton}"
                     ToolTip="Test delay, then download/upload on servers that respond">
-                    <base:LucideIcon VerticalAlignment="Center" Icon="gauge" Size="16" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Control}}" />
+                    <base:LucideIcon VerticalAlignment="Center" Icon="zap" Size="16" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Control}}" />
                 </Button>
                 <Button
                     Visibility="Collapsed"

@@ -1,6 +1,6 @@
-# v2rayN (custom build)
+# V2Ray
 
-A private, simplified build of [v2rayN](https://github.com/2dust/v2rayN) for Windows 11, based on v2rayN 8.0.2.
+V2Ray is a private, simplified build of [v2rayN](https://github.com/2dust/v2rayN) for Windows 11, based on v2rayN 8.0.2.
 It uses [Xray](https://github.com/XTLS/Xray-core) and [sing-box](https://github.com/SagerNet/sing-box) as proxy engines.
 
 ## Install
