@@ -274,30 +274,6 @@ public partial class StatusBarViewModel : MyReactiveObject
         RxSchedulers.MainThreadScheduler.Schedule(() =>
         {
             ConnectionInfoDisplay = "Not connected";
-        ConnectMenuHeader = "Connect";
-        AppSearchText = string.Empty;
-        UpdateAppRoutingLabel();
-        this.WhenAnyValue(x => x.AppSearchText).Subscribe(_ => this.RaisePropertyChanged(nameof(VisibleAppEntries)));
-        KillSwitchOn = _config.TunModeItem.KillSwitch;
-        this.WhenAnyValue(x => x.KillSwitchOn)
-            .Skip(1)
-            .SubscribeAsync(async on =>
-            {
-                _config.TunModeItem.KillSwitch = on;
-                await ConfigTextHandler.SaveConfig();
-                if (!SysProxyHandler.Engaged)
-                {
-                    return; // applies on the next Connect
-                }
-                if (on)
-                {
-                    await KillSwitchHandler.EngageAsync(_config);
-                }
-                else
-                {
-                    await KillSwitchHandler.ReleaseAsync();
-                }
-            });
             WarningDisplay = string.Empty;
             BlHasWarning = false;
             RunningInfoDisplay = string.Empty;
@@ -345,6 +321,16 @@ public partial class StatusBarViewModel : MyReactiveObject
         else if (!SysProxySnapshot.IsWindowsPointingAtLocal(port))
         {
             warnings.Insert(0, "IP leak: Windows proxy is not pointing at the VPN, so apps connect directly.");
+        }
+
+        // DNS leak (bash.ws): only meaningful once the tunnel is up.
+        if (vpn != null && !ct.IsCancellationRequested)
+        {
+            var leak = DnsLeakService.FindLeak(await DnsLeakService.TestAsync(ct), _realIp, vpn);
+            if (leak != null)
+            {
+                warnings.Insert(0, leak);
+            }
         }
 
         if (ct.IsCancellationRequested)
