@@ -1,0 +1,82 @@
+# Builds the Windows package and publishes it as a GitHub release.
+# A release is published only when VERSION changes on main; ci-* branches build without publishing.
+name: release
+
+on:
+  push:
+    branches: [main, 'ci-*']
+    paths: [VERSION, '.github/workflows/release.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Read version
+        id: ver
+        shell: pwsh
+        run: |
+          $v = if (Test-Path VERSION) { (Get-Content VERSION -Raw).Trim() } else { '0.0.0-ci' }
+          # Publish only on main, when this push changed VERSION, and the tag doesn't exist yet.
+          $changed = (git diff --name-only HEAD~1 HEAD) -contains 'VERSION'
+          $exists = [bool](git tag --list "custom-$v")
+          $publish = ('${{ github.ref }}' -eq 'refs/heads/main') -and $changed -and -not $exists
+          "publish=$($publish.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "tag=custom-$v" >> $env:GITHUB_OUTPUT
+
+      - name: Build v2rayN.exe
+        shell: pwsh
+        run: >
+          dotnet publish v2rayN/v2rayN.Windows/v2rayN.Windows.csproj -c Release -r win-x64
+          --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true -o out/app
+
+      - name: Download engines (checksum-verified)
+        shell: pwsh
+        run: |
+          $e = Get-Content engines.json -Raw | ConvertFrom-Json
+          $pkg = "out/pkg/v2rayN"
+          New-Item -ItemType Directory -Force "$pkg/bin/xray","$pkg/bin/sing_box" | Out-Null
+          foreach ($name in 'xray','sing_box') {
+            $zip = "out/$name.zip"
+            Invoke-WebRequest $e.$name.url -OutFile $zip
+            $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+            if ($hash -ne $e.$name.sha256) { throw "$name checksum mismatch: $hash" }
+            Expand-Archive $zip "out/$name" -Force
+          }
+          Copy-Item out/xray/xray.exe,out/xray/wintun.dll,out/xray/LICENSE "$pkg/bin/xray/"
+          Copy-Item out/xray/geoip.dat,out/xray/geosite.dat "$pkg/bin/"
+          Get-ChildItem out/sing_box -Recurse -File | Where-Object Name -in 'sing-box.exe','libcronet.dll','LICENSE' | Copy-Item -Destination "$pkg/bin/sing_box/"
+          Copy-Item out/app/v2rayN.exe "$pkg/"
+          Copy-Item RELEASE_NOTES.md "$pkg/"
+          Compress-Archive "out/pkg/v2rayN" "out/v2rayN-custom-${{ steps.ver.outputs.version }}.zip"
+
+      - name: Publish release
+        if: steps.ver.outputs.publish == 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.ver.outputs.tag }}" "out/v2rayN-custom-${{ steps.ver.outputs.version }}.zip" `
+            --target "${{ github.sha }}" --title "v2rayN custom ${{ steps.ver.outputs.version }}" --notes-file RELEASE_NOTES.md --latest
+
+      - name: Keep build (ci branches only)
+        if: steps.ver.outputs.publish != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2rayN-custom-ci
+          path: out/v2rayN-custom-*.zip
+          retention-days: 1
