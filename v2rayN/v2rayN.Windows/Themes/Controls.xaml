@@ -411,7 +411,7 @@
         <Setter Property="CaretBrush" Value="{DynamicResource TextPrimaryBrush}" />
         <Setter Property="SelectionBrush" Value="{DynamicResource AccentBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="3,0" />
+        <Setter Property="Padding" Value="7,0" />
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="FontSize" Value="{DynamicResource FontBody}" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -428,7 +428,7 @@
                         <Grid Margin="{TemplateBinding Padding}">
                             <TextBlock
                                 x:Name="hint"
-                                Margin="8,0"
+                                Margin="4,0"
                                 VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                 Foreground="{DynamicResource TextTertiaryBrush}"
                                 IsHitTestVisible="False"

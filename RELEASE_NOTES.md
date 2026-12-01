@@ -1,11 +1,14 @@
-V2Ray 1.0.0
+V2Ray 2.0.0
 
-Unzip anywhere and run V2Ray.exe (it asks for admin, needed for Tun and the kill switch). Xray and sing-box are included in the bin folder.
+The whole interface is rebuilt to match the Figma design: Windows 11 look, Segoe UI Variable, light and dark themes, native title bars.
 
-- Starts disconnected; nothing runs until you press Connect. Disconnect or Exit restores Windows exactly as it was.
-- Tun is automatic; the kill switch keeps traffic blocked if the app crashes, until you reopen it.
-- Per-app routing from the Apps button in the footer.
-- Gauge icon tests delay only; bolt icon tests delay, then download/upload.
-- IP, country, leak and weak-security warnings in the footer.
-- Import from clipboard, screen QR or camera QR.
-- One-click silent update for engines and data.
+Unzip anywhere and run V2Ray.exe (it asks for admin, needed for Tun and the kill switch). Xray and sing-box are in the bin folder. Your servers and settings carry over if you unzip over the old folder.
+
+- New main window: subscription chips with one-click update, gauge = delay test, bolt = delay + download/upload, running server tinted, Connect / Restart buttons, collapsible log.
+- Right-click a server: Edit, Duplicate, Delete, Show QR code, Copy share link, Move to group, ordering, Select all, Remove duplicates, Remove failed servers.
+- Settings menu: Options (General, Connection, Tun & kill switch, Engines, Updates, Speed test, Appearance), Routing, DNS, Global hotkeys, Update engines and data.
+- Theme button: Use system setting, Light or Dark, plus text size.
+- Rebuilt windows: Routing (rule sets, rules, rule editor), DNS, Global hotkeys, Subscription groups and editor, server editor, custom config, policy group, select server, Share QR, camera scan (with "Use screen instead").
+- DNS leak check (bash.ws) added to the footer warnings, next to the IP leak and weak-security checks.
+- English everywhere (some Windows setups showed French text before).
+- Fixed: turning the kill switch on and off could stack duplicate handlers after reconnecting.
