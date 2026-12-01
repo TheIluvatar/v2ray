@@ -56,7 +56,7 @@
                     VerticalAlignment="Center"
                     Style="{StaticResource TextBodyStrong}"
                     Text="Servers" />
-                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
                     <Button x:Name="menuAddChildServer" Style="{StaticResource SubtleButton}">
                         <StackPanel Orientation="Horizontal">
                             <base:LucideIcon Icon="plus" />
@@ -112,7 +112,7 @@
             </Border>
         </Grid>
         <Border Grid.Row="1" Style="{StaticResource DialogFooter}">
-            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+            <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
                 <Button Content="Cancel" IsCancel="True" />
                 <Button
                     x:Name="btnSave"

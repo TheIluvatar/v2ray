@@ -19,10 +19,16 @@ public sealed class LucideIcon : Viewbox
         nameof(Icon), typeof(string), typeof(LucideIcon),
         new PropertyMetadata(null, (d, _) => ((LucideIcon)d).UpdateGeometry()));
 
-    public static readonly DependencyProperty StrokeProperty = TextElement.ForegroundProperty.AddOwner(
+    /// <summary>Inherited text color; used when <see cref="Stroke"/> isn't set.</summary>
+    public static readonly DependencyProperty ForegroundProperty = TextElement.ForegroundProperty.AddOwner(
         typeof(LucideIcon),
         new FrameworkPropertyMetadata(SystemColors.ControlTextBrush, FrameworkPropertyMetadataOptions.Inherits,
-            (d, e) => ((LucideIcon)d)._path.Stroke = (Brush)e.NewValue));
+            (d, _) => ((LucideIcon)d).UpdateStroke()));
+
+    /// <summary>Explicit stroke; overrides the inherited Foreground.</summary>
+    public static readonly DependencyProperty StrokeProperty = DependencyProperty.Register(
+        nameof(Stroke), typeof(Brush), typeof(LucideIcon),
+        new PropertyMetadata(null, (d, _) => ((LucideIcon)d).UpdateStroke()));
 
     public static readonly DependencyProperty SizeProperty = DependencyProperty.Register(
         nameof(Size), typeof(double), typeof(LucideIcon),
@@ -38,7 +44,7 @@ public sealed class LucideIcon : Viewbox
             StrokeLineJoin = PenLineJoin.Round,
             RenderTransformOrigin = new Point(0.5, 0.5),
         };
-        _path.Stroke = Stroke;
+        UpdateStroke();
         var canvas = new Canvas { Width = 24, Height = 24 };
         canvas.Children.Add(_path);
         Child = canvas;
@@ -53,7 +59,11 @@ public sealed class LucideIcon : Viewbox
     /// <summary>Icon name from <see cref="Icons"/>, e.g. "globe".</summary>
     public string? Icon { get => (string?)GetValue(IconProperty); set => SetValue(IconProperty, value); }
 
-    public Brush Stroke { get => (Brush)GetValue(StrokeProperty); set => SetValue(StrokeProperty, value); }
+    public Brush? Stroke { get => (Brush?)GetValue(StrokeProperty); set => SetValue(StrokeProperty, value); }
+
+    public Brush Foreground { get => (Brush)GetValue(ForegroundProperty); set => SetValue(ForegroundProperty, value); }
+
+    private void UpdateStroke() => _path.Stroke = Stroke ?? Foreground;
 
     public double Size { get => (double)GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
 

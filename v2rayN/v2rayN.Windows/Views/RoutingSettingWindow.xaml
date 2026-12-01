@@ -51,7 +51,7 @@
                     VerticalAlignment="Center"
                     Style="{StaticResource TextBodyStrong}"
                     Text="Rule sets" />
-                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
                     <Button x:Name="menuRoutingAdvancedAdd" Style="{StaticResource SubtleButton}">
                         <StackPanel Orientation="Horizontal">
                             <base:LucideIcon Icon="plus" />
@@ -145,7 +145,7 @@
             </Border>
         </Grid>
         <Border Grid.Row="1" Style="{StaticResource DialogFooter}">
-            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+            <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
                 <Button
                     x:Name="btnCancel"
                     Content="Cancel"

@@ -58,7 +58,7 @@
             </base:SettingRow>
         </StackPanel>
         <Border Grid.Row="1" Style="{StaticResource DialogFooter}">
-            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+            <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
                 <Button
                     x:Name="btnCancel"
                     Content="Cancel"

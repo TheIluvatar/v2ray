@@ -16,6 +16,17 @@ internal static class UiSnapshot
     {
         Directory.CreateDirectory(dir);
         var log = new StringBuilder();
+        // Demo servers so the list, chips and running-row styles are visible.
+        if (main is MainWindow mw && mw.ViewModel is { } vm)
+        {
+            var demo = string.Join("\n",
+                "vless://b831381d-6324-4d53-ad4f-8cda48b30811@de1.example.net:443?security=reality&type=tcp&sni=www.microsoft.com&pbk=Zp2Fx8Wk3bQe1mN0Lq7Tc4Yh9Rd6Gs5Jv&sid=6ba8#Germany%2001",
+                "vless://b831381d-6324-4d53-ad4f-8cda48b30811@nl2.example.net:443?security=reality&type=grpc#Netherlands%2002",
+                "trojan://secret@fr3.example.net:443?security=tls&type=tcp#France%2003",
+                "ss://YWVzLTI1Ni1nY206cGFzcw@ae1.example.net:8388#UAE%2001");
+            await vm.AddServerViaClipboardAsync(demo);
+            await Task.Delay(1500);
+        }
         foreach (var dark in new[] { false, true })
         {
             ConfigTextHandler.Config.UiItem.CurrentTheme = dark ? nameof(ETheme.Dark) : nameof(ETheme.Light);
