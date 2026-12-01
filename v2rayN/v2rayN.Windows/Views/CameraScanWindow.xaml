@@ -5,7 +5,7 @@
     xmlns:base="clr-namespace:v2rayN.Base"
     Title="Scan QR code"
     Width="640"
-    Height="600"
+    Height="640"
     ResizeMode="NoResize"
     ShowInTaskbar="False"
     Style="{StaticResource WindowGlobal}"
@@ -24,14 +24,14 @@
                 CornerRadius="8">
                 <Grid>
                     <Image x:Name="imgPreview" Stretch="UniformToFill" />
-                    <Rectangle
+                    <!--  Viewfinder: 200px square, 28px corner brackets, radius 12.  -->
+                    <Path
                         Width="200"
                         Height="200"
-                        RadiusX="12"
-                        RadiusY="12"
+                        Data="M 1,29 V 13 A 12,12 0 0 1 13,1 H 29 M 171,1 H 187 A 12,12 0 0 1 199,13 V 29 M 199,171 V 187 A 12,12 0 0 1 187,199 H 171 M 29,199 H 13 A 12,12 0 0 1 1,187 V 171"
                         Stroke="White"
-                        StrokeDashArray="12 76"
-                        StrokeDashOffset="6"
+                        StrokeEndLineCap="Round"
+                        StrokeStartLineCap="Round"
                         StrokeThickness="2" />
                     <TextBlock
                         x:Name="txtError"

@@ -67,17 +67,38 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <!--  Running server: bg/accent-subtle, Remarks in Semi Bold accent.  -->
+        <!--  Running server: bg/accent-subtle (wins over hover and selection), Remarks in Semi Bold accent.  -->
         <Style
             x:Key="ProfileRow"
             BasedOn="{StaticResource GridRow}"
             TargetType="DataGridRow">
             <EventSetter Event="MouseDoubleClick" Handler="LstProfiles_MouseDoubleClick" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsActive}" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
-                </DataTrigger>
-            </Style.Triggers>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridRow">
+                        <Border
+                            x:Name="bd"
+                            Background="Transparent"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}">
+                            <SelectiveScrollingGrid>
+                                <DataGridCellsPresenter ItemsPanel="{TemplateBinding ItemsPanel}" />
+                            </SelectiveScrollingGrid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource SubtleHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource SelectedBrush}" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
         <Style
             x:Key="ProfileHeader"

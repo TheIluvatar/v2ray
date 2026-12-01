@@ -411,7 +411,7 @@
         <Setter Property="CaretBrush" Value="{DynamicResource TextPrimaryBrush}" />
         <Setter Property="SelectionBrush" Value="{DynamicResource AccentBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="Padding" Value="3,0" />
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="FontSize" Value="{DynamicResource FontBody}" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -428,7 +428,7 @@
                         <Grid Margin="{TemplateBinding Padding}">
                             <TextBlock
                                 x:Name="hint"
-                                Margin="3,0"
+                                Margin="8,0"
                                 VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                 Foreground="{DynamicResource TextTertiaryBrush}"
                                 IsHitTestVisible="False"
@@ -1073,7 +1073,6 @@
                 <ControlTemplate TargetType="DataGridRow">
                     <Border
                         x:Name="bd"
-                        Padding="12,0"
                         Background="{TemplateBinding Background}"
                         BorderBrush="{TemplateBinding BorderBrush}"
                         BorderThickness="{TemplateBinding BorderThickness}">
@@ -1111,6 +1110,7 @@
         <Setter Property="ColumnHeaderStyle" Value="{StaticResource GridHeader}" />
         <Setter Property="CellStyle" Value="{StaticResource GridCell}" />
         <Setter Property="RowStyle" Value="{StaticResource GridRow}" />
+        <Setter Property="base:GridGutter.Enabled" Value="True" />
         <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
         <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
         <Setter Property="EnableRowVirtualization" Value="True" />
@@ -1136,7 +1136,7 @@
                                             Background="{DynamicResource LayerAltBrush}"
                                             BorderBrush="{DynamicResource BorderDefaultBrush}"
                                             BorderThickness="0,0,0,1" />
-                                        <DataGridColumnHeadersPresenter x:Name="PART_ColumnHeadersPresenter" Margin="12,0,0,0" />
+                                        <DataGridColumnHeadersPresenter x:Name="PART_ColumnHeadersPresenter" />
                                         <ScrollContentPresenter
                                             x:Name="PART_ScrollContentPresenter"
                                             Grid.Row="1"

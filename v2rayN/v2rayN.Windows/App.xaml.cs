@@ -24,6 +24,11 @@ public partial class App
     /// <param name="e"></param>
     protected override void OnStartup(StartupEventArgs e)
     {
+        // English only: every string in this build is English, whatever the Windows display language.
+        var en = new CultureInfo("en-US");
+        CultureInfo.DefaultThreadCurrentUICulture = en;
+        Thread.CurrentThread.CurrentUICulture = en;
+
         var exePathKey = Utils.GetMd5(Utils.GetExePath());
 
         var rebootas = e.Args.Any(t => t == Global.RebootAs);

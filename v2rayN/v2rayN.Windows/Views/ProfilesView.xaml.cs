@@ -187,7 +187,11 @@ public partial class ProfilesView
             return;
         }
 
-        var colName = ((MyDGTextColumn)colHeader.Column).ExName;
+        if (colHeader.Column is not MyDGTextColumn col)
+        {
+            return;
+        }
+        var colName = col.ExName;
         ViewModel?.SortServer(colName);
     }
 
