@@ -2,22 +2,25 @@ using System.Windows.Media;
 
 namespace v2rayN.Converters;
 
+/// <summary>Delay (ms) color: success up to 500, warning above, danger for a failed test (-1). Empty stays primary.</summary>
 public class DelayColorConverter : IValueConverter
 {
-    public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        var delay = value.ToString().ToInt();
-
+        var text = value?.ToString();
+        if (text.IsNullOrEmpty() || !int.TryParse(text, out var delay))
+        {
+            return Brush("TextPrimaryBrush");
+        }
         return delay switch
         {
-            <= 0 => new SolidColorBrush(Colors.Red),
-            <= 500 => new SolidColorBrush(Colors.Green),
-            _ => new SolidColorBrush(Colors.IndianRed)
+            <= 0 => Brush("StatusDangerBrush"),
+            <= 500 => Brush("StatusSuccessBrush"),
+            _ => Brush("StatusWarningBrush"),
         };
     }
 
-    public object? ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
-    {
-        return null;
-    }
+    private static object Brush(string key) => Application.Current.TryFindResource(key) ?? Brushes.Gray;
+
+    public object? ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => null;
 }

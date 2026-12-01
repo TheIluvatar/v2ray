@@ -6,24 +6,21 @@ public partial class RoutingRuleDetailsWindow
     {
         InitializeComponent();
 
-        Loaded += Window_Loaded;
-        clbProtocol.SelectionChanged += ClbProtocol_SelectionChanged;
-        clbInboundTag.SelectionChanged += ClbInboundTag_SelectionChanged;
-
         cmbOutboundTag.ItemsSource = Global.OutboundTags;
-        clbProtocol.ItemsSource = Global.RuleProtocols;
-        clbInboundTag.ItemsSource = Global.InboundTags;
         cmbNetwork.ItemsSource = Global.RuleNetworks;
-        cmbRuleType.ItemsSource = Utils.GetEnumNames<ERuleType>().AppendEmpty();
 
         this.WhenActivated(disposables =>
         {
             this.WhenAnyValue(v => v.ViewModel.SelectedSource)
                 .KeepNotNull()
-                .Subscribe(InitializeData)
+                .Subscribe(rule =>
+                {
+                    // Fields this window doesn't show keep their values.
+                    ViewModel.ProtocolItems = rule.Protocol?.ToList() ?? [];
+                    ViewModel.InboundTagItems = rule.InboundTag?.ToList() ?? [];
+                })
                 .DisposeWith(disposables);
 
-            this.Bind(ViewModel, vm => vm.Remarks, v => v.txtRemarks.Text).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.OutboundTag, v => v.cmbOutboundTag.Text).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.Port, v => v.txtPort.Text).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.Network, v => v.cmbNetwork.Text).DisposeWith(disposables);
@@ -31,54 +28,8 @@ public partial class RoutingRuleDetailsWindow
             this.Bind(ViewModel, vm => vm.Domain, v => v.txtDomain.Text).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.IP, v => v.txtIP.Text).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.Process, v => v.txtProcess.Text).DisposeWith(disposables);
-            this.Bind(ViewModel, vm => vm.AutoSort, v => v.chkAutoSort.IsChecked).DisposeWith(disposables);
-            this.Bind(ViewModel, vm => vm.RuleType, v => v.cmbRuleType.Text).DisposeWith(disposables);
-
-            this.BindCommand(ViewModel, vm => vm.SelectProfileCmd, v => v.btnSelectProfile).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.SaveCmd, v => v.btnSave).DisposeWith(disposables);
         });
-        WindowsUtils.SetDarkBorder(this, ConfigTextHandler.Config.UiItem.CurrentTheme);
-    }
-
-    private void InitializeData(RulesItem rulesItem)
-    {
-        if (rulesItem.Id.IsNullOrEmpty())
-        {
-            return;
-        }
-        rulesItem.Protocol?.ForEach(it =>
-        {
-            clbProtocol.SelectedItems.Add(it);
-        });
-        rulesItem.InboundTag?.ForEach(it =>
-        {
-            clbInboundTag.SelectedItems.Add(it);
-        });
-    }
-
-    private void Window_Loaded(object sender, RoutedEventArgs e)
-    {
-        txtRemarks.Focus();
-    }
-
-    private void ClbProtocol_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
-    {
-        if (ViewModel != null)
-        {
-            ViewModel.ProtocolItems = clbProtocol.SelectedItems.Cast<string>().ToList();
-        }
-    }
-
-    private void ClbInboundTag_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
-    {
-        if (ViewModel != null)
-        {
-            ViewModel.InboundTagItems = clbInboundTag.SelectedItems.Cast<string>().ToList();
-        }
-    }
-
-    private void linkRuleobjectDoc_Click(object sender, RoutedEventArgs e)
-    {
-        ProcUtils.ProcessStart("https://xtls.github.io/config/routing.html#ruleobject");
+        Loaded += (_, _) => cmbOutboundTag.Focus();
     }
 }

@@ -15,28 +15,62 @@ public partial class CameraScanWindow
     private int _decoding;
     private volatile bool _done;
 
+    private List<CaptureDeviceDescriptor> _cameras = [];
+
     /// <summary>Decoded QR text, or null if cancelled / no camera.</summary>
     public string? Result { get; private set; }
+
+    /// <summary>The user chose "Use screen instead".</summary>
+    public bool UseScreen { get; private set; }
 
     public CameraScanWindow()
     {
         InitializeComponent();
         btnCancel.Click += (_, _) => Close();
-        Loaded += async (_, _) => await StartAsync();
-        Closing += async (_, _) => await StopAsync();
+        btnUseScreen.Click += (_, _) =>
+        {
+            UseScreen = true;
+            Close();
+        };
+        Loaded += async (_, _) =>
+        {
+            _cameras = new CaptureDevices().EnumerateDescriptors()
+                .Where(d => d.Characteristics.Any(c => c.PixelFormat != PixelFormats.Unknown))
+                .ToList();
+            cmbCamera.ItemsSource = _cameras.Select(c => c.Name).ToList();
+            if (_cameras.Count == 0)
+            {
+                ShowError("No camera found. Connect a webcam, or use your screen instead.");
+                cmbCamera.IsEnabled = false;
+                return;
+            }
+            cmbCamera.SelectedIndex = 0;
+            cmbCamera.SelectionChanged += async (_, _) =>
+            {
+                await StopAsync();
+                _done = false;
+                await StartAsync(_cameras[Math.Max(0, cmbCamera.SelectedIndex)]);
+            };
+            await StartAsync(_cameras[0]);
+        };
+        Closing += async (_, _) =>
+        {
+            _done = true;
+            await StopAsync();
+        };
     }
 
-    private async Task StartAsync()
+    private void ShowError(string text)
+    {
+        txtError.Text = text;
+        txtError.Visibility = Visibility.Visible;
+    }
+
+    private async Task StartAsync(CaptureDeviceDescriptor descriptor)
     {
         try
         {
-            var descriptor = new CaptureDevices().EnumerateDescriptors()
-                .FirstOrDefault(d => d.Characteristics.Any(c => c.PixelFormat != PixelFormats.Unknown));
-            if (descriptor == null)
-            {
-                txtStatus.Text = "No camera found. Connect a webcam, or show the QR code on your screen and scan again.";
-                return;
-            }
+            txtError.Visibility = Visibility.Collapsed;
 
             // Prefer about 640x480: plenty for QR codes and fast to decode.
             var ch = descriptor.Characteristics
@@ -46,13 +80,11 @@ public partial class CameraScanWindow
 
             _device = await descriptor.OpenAsync(ch, OnFrame);
             await _device.StartAsync();
-            txtStatus.Text = string.Empty;
-            pnlStatus.Visibility = Visibility.Collapsed;
         }
         catch (Exception ex)
         {
             Logging.SaveLog("CameraScan", ex);
-            txtStatus.Text = "Couldn't open the camera. It may be in use by another app, or blocked in Windows camera privacy settings.";
+            ShowError("Couldn't open the camera. It may be in use by another app, or blocked in Windows camera privacy settings.");
         }
     }
 
@@ -122,7 +154,6 @@ public partial class CameraScanWindow
 
     private async Task StopAsync()
     {
-        _done = true;
         var device = _device;
         _device = null;
         if (device == null)

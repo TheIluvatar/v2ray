@@ -3,259 +3,87 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:base="clr-namespace:v2rayN.Base"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:reactiveui="http://reactiveui.net"
-    xmlns:resx="clr-namespace:ServiceLib.Resx;assembly=ServiceLib"
     xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
-    Title="{x:Static resx:ResUI.menuAddCustomServer}"
-    Width="700"
-    Height="500"
+    Title="Custom config server"
+    Width="720"
+    Height="560"
+    MinWidth="600"
+    MinHeight="440"
     x:TypeArguments="vms:AddServer2ViewModel"
     ShowInTaskbar="False"
     Style="{StaticResource WindowGlobal}"
-    WindowStartupLocation="CenterScreen"
-    mc:Ignorable="d">
-    <DockPanel Margin="{StaticResource Margin8}">
-        <StackPanel
-            Margin="{StaticResource Margin4}"
-            HorizontalAlignment="Center"
-            DockPanel.Dock="Bottom"
-            Orientation="Horizontal">
-            <Button
-                x:Name="btnSave"
-                MinWidth="100"
-                Content="{x:Static resx:ResUI.TbConfirm}"
-                IsDefault="True"
-                Style="{StaticResource DefButton}" />
-            <Button
-                x:Name="btnCancel"
-                MinWidth="100"
-                Margin="{StaticResource MarginLeftRight8}"
-                Content="{x:Static resx:ResUI.TbCancel}"
-                IsCancel="true"
-                Style="{StaticResource DefButton}" />
-        </StackPanel>
-        <ScrollViewer
-            materialDesign:ScrollViewerAssist.IsAutoHideEnabled="True"
-            HorizontalScrollBarVisibility="Auto"
-            VerticalScrollBarVisibility="Auto">
-
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
+    WindowStartupLocation="CenterOwner">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="32,24">
                 <TextBlock
-                    Grid.Row="0"
-                    Grid.Column="0"
-                    Margin="{StaticResource Margin4}"
-                    Style="{StaticResource ModuleTitle}"
-                    Text="{x:Static resx:ResUI.menuServers}" />
-
-                <TextBlock
-                    Grid.Row="1"
-                    Grid.Column="0"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    Style="{StaticResource ToolbarTextBlock}"
-                    Text="{x:Static resx:ResUI.TbRemarks}" />
-
-                <TextBox
-                    x:Name="txtRemarks"
-                    Grid.Row="1"
-                    Grid.Column="1"
-                    Width="400"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    AcceptsReturn="True"
-                    Style="{StaticResource MyOutlinedTextBox}" />
-
-                <TextBlock
-                    Grid.Row="2"
-                    Grid.Column="0"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    Style="{StaticResource ToolbarTextBlock}"
-                    Text="{x:Static resx:ResUI.TbAddress}" />
-                <TextBox
-                    x:Name="txtAddress"
-                    Grid.Row="2"
-                    Grid.Column="1"
-                    Width="400"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    AcceptsReturn="True"
-                    IsReadOnly="True"
-                    Style="{StaticResource MyOutlinedTextBox}" />
-                <StackPanel
-                    Grid.Row="2"
-                    Grid.Column="2"
-                    VerticalAlignment="Center"
-                    Orientation="Horizontal">
+                    x:Name="txtTitle"
+                    Margin="0,0,0,16"
+                    Style="{StaticResource TextSubtitle}"
+                    Text="Custom config" />
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Name" />
+                        <TextBox x:Name="txtRemarks" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Engine" />
+                        <ComboBox x:Name="cmbCoreType" />
+                    </StackPanel>
+                </Grid>
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Config file" />
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="txtAddress" Tag="Choose a JSON or YAML file" />
                     <Button
                         x:Name="btnBrowse"
-                        Margin="{StaticResource MarginLeftRight4}"
-                        Content="{x:Static resx:ResUI.TbBrowse}"
-                        Style="{StaticResource DefButton}" />
+                        Grid.Column="1"
+                        Margin="8,0,0,0"
+                        Content="Browse" />
                     <Button
                         x:Name="btnEdit"
-                        Margin="{StaticResource MarginLeftRight4}"
-                        Content="{x:Static resx:ResUI.TbEdit}"
-                        Style="{StaticResource DefButton}" />
+                        Grid.Column="2"
+                        Margin="8,0,0,0"
+                        Content="Edit" />
+                </Grid>
+                <StackPanel x:Name="gridCustomServer">
+                    <base:SettingRow Title="Display log">
+                        <CheckBox x:Name="togDisplayLog" Style="{StaticResource ToggleSwitchCheckBox}" />
+                    </base:SettingRow>
+                    <base:SettingRow Description="Use when the config listens on its own port" Title="Pre-SOCKS port">
+                        <TextBox x:Name="txtPreSocksPort" Width="120" />
+                    </base:SettingRow>
                 </StackPanel>
-
-                <TextBlock
-                    Grid.Row="3"
-                    Grid.Column="0"
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    Style="{StaticResource ToolbarTextBlock}"
-                    Text="{x:Static resx:ResUI.TbCoreType}" />
-                <ComboBox
-                    x:Name="cmbCoreType"
-                    Grid.Row="3"
-                    Grid.Column="1"
-                    Width="200"
-                    Margin="{StaticResource Margin4}"
-                    HorizontalAlignment="Left"
-                    MaxDropDownHeight="1000"
-                    Style="{StaticResource MyOutlinedTextComboBox}" />
-
-                <Separator
-                    Grid.Row="4"
-                    Grid.Column="0"
-                    Grid.ColumnSpan="3"
-                    Margin="0,2"
-                    Style="{DynamicResource MaterialDesignSeparator}" />
-
-                <Grid
-                    x:Name="gridCustomServer"
-                    Grid.Row="5"
-                    Grid.Column="0"
-                    Grid.ColumnSpan="3">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
-                    <TextBlock
-                        Grid.Row="0"
-                        Grid.Column="0"
-                        Margin="{StaticResource Margin4}"
-                        VerticalAlignment="Center"
-                        Style="{StaticResource ToolbarTextBlock}"
-                        Text="{x:Static resx:ResUI.TbDisplayLog}" />
-                    <StackPanel
-                        Grid.Row="0"
-                        Grid.Column="1"
-                        Margin="{StaticResource Margin4}"
-                        Orientation="Horizontal">
-                        <ToggleButton x:Name="togDisplayLog" HorizontalAlignment="Left" />
-                        <TextBlock
-                            Margin="{StaticResource MarginLeftRight8}"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource ToolbarTextBlock}"
-                            Text="{x:Static resx:ResUI.TipDisplayLog}" />
-                    </StackPanel>
-
-                    <TextBlock
-                        Grid.Row="1"
-                        Grid.Column="0"
-                        Margin="{StaticResource Margin4}"
-                        VerticalAlignment="Center"
-                        Style="{StaticResource ToolbarTextBlock}"
-                        Text="{x:Static resx:ResUI.TbPreSocksPort}" />
-                    <TextBox
-                        x:Name="txtPreSocksPort"
-                        Grid.Row="1"
-                        Grid.Column="1"
-                        Width="200"
-                        Margin="{StaticResource Margin4}"
-                        HorizontalAlignment="Left"
-                        AcceptsReturn="True"
-                        Style="{StaticResource MyOutlinedTextBox}" />
-                    <StackPanel
-                        Grid.Row="2"
-                        Grid.Column="1"
-                        Grid.ColumnSpan="2">
-                        <TextBlock
-                            Width="500"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource ToolbarTextBlock}"
-                            Text="{x:Static resx:ResUI.TipPreSocksPort}"
-                            TextWrapping="Wrap" />
-                        <TextBlock
-                            Width="500"
-                            Margin="{StaticResource MarginLeftRight8}"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource ToolbarTextBlock}"
-                            Text="{x:Static resx:ResUI.CustomServerTips}"
-                            TextWrapping="Wrap" />
-                    </StackPanel>
-                </Grid>
-
-                <Grid
-                    x:Name="gridCustomOutbound"
-                    Grid.Row="6"
-                    Grid.Column="0"
-                    Grid.ColumnSpan="3"
-                    Visibility="Collapsed">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
-                    <TextBlock
-                        Grid.Row="0"
-                        Grid.Column="0"
-                        Margin="{StaticResource Margin4}"
-                        VerticalAlignment="Center"
-                        Style="{StaticResource ToolbarTextBlock}"
-                        Text="Sing-Box Endpoint" />
-                    <ToggleButton
-                        x:Name="togSingBoxEndpoint"
-                        Grid.Row="0"
-                        Grid.Column="1"
-                        Margin="{StaticResource Margin4}"
-                        HorizontalAlignment="Left" />
-
-                    <TextBlock
-                        Grid.Row="1"
-                        Grid.Column="1"
-                        Grid.ColumnSpan="2"
-                        Width="500"
-                        VerticalAlignment="Center"
-                        Style="{StaticResource ToolbarTextBlock}"
-                        Text="{x:Static resx:ResUI.TbCustomOutboundTip}"
-                        TextWrapping="Wrap" />
-                </Grid>
-            </Grid>
+                <StackPanel x:Name="gridCustomOutbound" Visibility="Collapsed">
+                    <base:SettingRow Title="sing-box endpoint">
+                        <CheckBox x:Name="togSingBoxEndpoint" Style="{StaticResource ToggleSwitchCheckBox}" />
+                    </base:SettingRow>
+                </StackPanel>
+            </StackPanel>
         </ScrollViewer>
-    </DockPanel>
+        <Border Grid.Row="1" Style="{StaticResource DialogFooter}">
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button Content="Cancel" IsCancel="True" />
+                <Button
+                    x:Name="btnSave"
+                    Margin="8,0,0,0"
+                    Content="Save"
+                    IsDefault="True"
+                    Style="{StaticResource PrimaryButton}" />
+            </StackPanel>
+        </Border>
+    </Grid>
 </base:WindowBase>

@@ -1,5 +1,3 @@
-using MaterialDesignThemes.Wpf;
-
 namespace v2rayN.Views;
 
 public partial class SubSettingWindow
@@ -9,85 +7,84 @@ public partial class SubSettingWindow
         InitializeComponent();
 
         Closing += SubSettingWindow_Closing;
-        lstSubscription.MouseDoubleClick += LstSubscription_MouseDoubleClick;
         lstSubscription.SelectionChanged += LstSubscription_SelectionChanged;
-        menuClose.Click += menuClose_Click;
+        menuClose.Click += (_, _) => CloseWindow();
+        btnDone.Click += (_, _) => CloseWindow();
+        btnUpdateAll.Click += (_, _) => AppEvents.UpdateAllSubscriptionsRequested.Publish(false);
 
         this.WhenActivated(disposables =>
         {
             this.OneWayBind(ViewModel, vm => vm.SubItems, v => v.lstSubscription.ItemsSource).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.SelectedSource, v => v.lstSubscription.SelectedItem).DisposeWith(disposables);
-
             this.BindCommand(ViewModel, vm => vm.SubAddCmd, v => v.menuSubAdd).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.SubDeleteCmd, v => v.menuSubDelete).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.SubEditCmd, v => v.menuSubEdit).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.SubShareCmd, v => v.menuSubShare).DisposeWith(disposables);
 
-            this.BindCommand(ViewModel, vm => vm.SubAddCmd, v => v.menuSubAdd2).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.SubDeleteCmd, v => v.menuSubDelete2).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.SubEditCmd, v => v.menuSubEdit2).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.SubShareCmd, v => v.menuSubShare2).DisposeWith(disposables);
+            ViewModel.SubItems.CollectionChanged += (_, _) => UpdateCount();
+            UpdateCount();
 
             ViewModel.ShowYesNoInteraction.RegisterHandler(interaction =>
             {
-                var message = interaction.Input;
-                var result = UI.ShowYesNo(message) != MessageBoxResult.No;
-                interaction.SetOutput(result);
+                interaction.SetOutput(UI.ShowYesNo(interaction.Input) != MessageBoxResult.No);
             }).DisposeWith(disposables);
 
-            ViewModel.ShareSubInteraction.RegisterHandler(async interaction =>
+            ViewModel.ShareSubInteraction.RegisterHandler(interaction =>
             {
                 var url = interaction.Input;
-                if (url.IsNullOrEmpty())
+                if (url.IsNotEmpty())
                 {
-                    interaction.SetOutput(RxVoid.Default);
-                    return;
+                    new ShareWindow(ViewModel.SelectedSource?.Remarks ?? "Subscription", url) { Owner = this }.ShowDialog();
                 }
-                await ShareSub(url);
                 interaction.SetOutput(RxVoid.Default);
             }).DisposeWith(disposables);
         });
-        WindowsUtils.SetDarkBorder(this, ConfigTextHandler.Config.UiItem.CurrentTheme);
     }
 
-    private async Task ShareSub(string url)
+    private void UpdateCount()
     {
-        if (url.IsNullOrEmpty())
-        {
-            return;
-        }
-        var img = QRCodeWindowsUtils.GetQRCode(url);
-        var dialog = new QrcodeView()
-        {
-            imgQrcode = { Source = img },
-            txtContent = { Text = url },
-        };
-
-        await DialogHost.Show(dialog, "SubDialog");
+        var n = ViewModel?.SubItems.Count ?? 0;
+        txtCount.Text = n == 1 ? "1 group" : $"{n} groups";
     }
 
-    private void SubSettingWindow_Closing(object? sender, CancelEventArgs e)
+    private void SelectRowOf(object sender)
     {
-        if (ViewModel?.IsModified == true)
+        if (sender is FrameworkElement { DataContext: SubItem item })
         {
-            DialogResult = true;
+            lstSubscription.SelectedItem = item;
         }
     }
 
-    private void LstSubscription_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    private void RowEdit_Click(object sender, RoutedEventArgs e)
+    {
+        SelectRowOf(sender);
+        ViewModel?.SubEditCmd.Execute().Subscribe();
+    }
+
+    private void RowDelete_Click(object sender, RoutedEventArgs e)
+    {
+        SelectRowOf(sender);
+        ViewModel?.SubDeleteCmd.Execute().Subscribe();
+    }
+
+    private void Row_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
         ViewModel?.EditSubAsync(false);
     }
 
-    private void LstSubscription_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    private void SubSettingWindow_Closing(object? sender, CancelEventArgs e)
     {
-        if (ViewModel != null)
+        if (ViewModel?.IsModified == true && IsLoaded)
         {
-            ViewModel.SelectedSources = lstSubscription.SelectedItems.Cast<SubItem>().ToList();
+            try
+            {
+                DialogResult = true;
+            }
+            catch (InvalidOperationException)
+            {
+            }
         }
     }
 
-    private void menuClose_Click(object sender, System.Windows.RoutedEventArgs e)
+    private void CloseWindow()
     {
         if (ViewModel?.IsModified == true)
         {
@@ -96,6 +93,14 @@ public partial class SubSettingWindow
         else
         {
             Close();
+        }
+    }
+
+    private void LstSubscription_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (ViewModel != null)
+        {
+            ViewModel.SelectedSources = lstSubscription.SelectedItems.Cast<SubItem>().ToList();
         }
     }
 }

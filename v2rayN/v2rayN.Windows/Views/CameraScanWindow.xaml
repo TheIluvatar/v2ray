@@ -4,69 +4,71 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:base="clr-namespace:v2rayN.Base"
     Title="Scan QR code"
-    Width="560"
-    Height="500"
-    Background="{DynamicResource AppBgBrush}"
+    Width="640"
+    Height="600"
     ResizeMode="NoResize"
     ShowInTaskbar="False"
     Style="{StaticResource WindowGlobal}"
     WindowStartupLocation="CenterOwner">
-    <Grid Margin="16">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-
-        <!--  Camera preview on a card surface.  -->
-        <Border
-            Background="{DynamicResource LayerBrush}"
-            BorderBrush="{DynamicResource BorderDefaultBrush}"
-            BorderThickness="1"
-            ClipToBounds="True"
-            CornerRadius="8">
-            <Grid>
-                <Image x:Name="imgPreview" Stretch="Uniform" />
-                <StackPanel
-                    x:Name="pnlStatus"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center">
-                    <base:LucideIcon
-                        HorizontalAlignment="Center"
-                        Icon="camera"
-                        Size="32"
-                        Stroke="{DynamicResource TextSecondaryBrush}" />
+        <StackPanel Margin="32,24">
+            <!--  Preview: 576x360, dark surface, radius 8, 200px viewfinder.  -->
+            <Border
+                Height="360"
+                Background="#141414"
+                ClipToBounds="True"
+                CornerRadius="8">
+                <Grid>
+                    <Image x:Name="imgPreview" Stretch="UniformToFill" />
+                    <Rectangle
+                        Width="200"
+                        Height="200"
+                        RadiusX="12"
+                        RadiusY="12"
+                        Stroke="White"
+                        StrokeDashArray="12 76"
+                        StrokeDashOffset="6"
+                        StrokeThickness="2" />
                     <TextBlock
-                        x:Name="txtStatus"
-                        MaxWidth="400"
-                        Margin="0,12,0,0"
-                        FontSize="14"
-                        Foreground="{DynamicResource TextSecondaryBrush}"
-                        Text="Starting camera…"
+                        x:Name="txtError"
+                        MaxWidth="440"
+                        Margin="0,0,0,24"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Bottom"
+                        Foreground="White"
                         TextAlignment="Center"
-                        TextWrapping="Wrap" />
-                </StackPanel>
-            </Grid>
-        </Border>
-
-        <TextBlock
-            Grid.Row="1"
-            Margin="0,12,0,0"
-            FontSize="14"
-            Foreground="{DynamicResource TextPrimaryBrush}"
-            Text="Hold the QR code up to your camera. It's added automatically once it's read." />
-
-        <StackPanel
-            Grid.Row="2"
-            Margin="0,12,0,0"
-            HorizontalAlignment="Right"
-            Orientation="Horizontal">
-            <Button
-                x:Name="btnCancel"
-                Width="96"
-                Content="Cancel"
-                IsCancel="True"
-                Style="{StaticResource DefButton}" />
+                        TextWrapping="Wrap"
+                        Visibility="Collapsed" />
+                </Grid>
+            </Border>
+            <StackPanel Margin="0,12,0,8" Orientation="Horizontal">
+                <base:LucideIcon Icon="camera" Stroke="{DynamicResource IconSecondaryBrush}" />
+                <TextBlock
+                    x:Name="txtStatus"
+                    Margin="8,0,0,0"
+                    Foreground="{DynamicResource TextSecondaryBrush}"
+                    Text="Hold the QR code inside the frame" />
+            </StackPanel>
+            <base:SettingRow Title="Camera">
+                <ComboBox x:Name="cmbCamera" Width="220" />
+            </base:SettingRow>
         </StackPanel>
+        <Border Grid.Row="1" Style="{StaticResource DialogFooter}">
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button
+                    x:Name="btnCancel"
+                    Content="Cancel"
+                    IsCancel="True" />
+                <Button
+                    x:Name="btnUseScreen"
+                    Margin="8,0,0,0"
+                    Content="Use screen instead"
+                    Style="{StaticResource PrimaryButton}" />
+            </StackPanel>
+        </Border>
     </Grid>
 </Window>

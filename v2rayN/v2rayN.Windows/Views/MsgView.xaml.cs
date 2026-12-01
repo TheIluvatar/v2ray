@@ -8,8 +8,6 @@ public partial class MsgView
 
         this.WhenActivated(disposables =>
         {
-            this.Bind(ViewModel, vm => vm.MsgFilter, v => v.cmbMsgFilter.Text).DisposeWith(disposables);
-            this.Bind(ViewModel, vm => vm.AutoRefresh, v => v.togAutoRefresh.IsChecked).DisposeWith(disposables);
 
             ViewModel.ShowMsgInteraction.RegisterHandler(interaction =>
             {
@@ -19,14 +17,10 @@ public partial class MsgView
             }).DisposeWith(disposables);
         });
 
-        btnCopy.Click += menuMsgViewCopyAll_Click;
-        btnClear.Click += menuMsgViewClear_Click;
         menuMsgViewSelectAll.Click += menuMsgViewSelectAll_Click;
         menuMsgViewCopy.Click += menuMsgViewCopy_Click;
         menuMsgViewCopyAll.Click += menuMsgViewCopyAll_Click;
         menuMsgViewClear.Click += menuMsgViewClear_Click;
-
-        cmbMsgFilter.ItemsSource = Global.PresetMsgFilters;
     }
 
     private void ShowMsg(object msg)
@@ -37,10 +31,7 @@ public partial class MsgView
         }
 
         txtMsg.AppendText(msg.ToString());
-        if (togScrollToEnd.IsChecked ?? true)
-        {
-            txtMsg.ScrollToEnd();
-        }
+        txtMsg.ScrollToEnd();
     }
 
     public void ClearMsg()

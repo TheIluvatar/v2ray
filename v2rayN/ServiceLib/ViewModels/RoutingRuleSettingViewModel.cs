@@ -113,6 +113,9 @@ public partial class RoutingRuleSettingViewModel : MyReactiveObject, ICloseable
                 Protocols = Utils.List2String(item.Protocol),
                 InboundTags = Utils.List2String(item.InboundTag),
                 Domains = Utils.List2String((item.Domain ?? []).Concat(item.Ip ?? []).ToList().Concat(item.Process ?? []).ToList()),
+                DomainList = Utils.List2String(item.Domain),
+                IpList = Utils.List2String(item.Ip),
+                ProcessList = Utils.List2String(item.Process),
                 Enabled = item.Enabled,
                 Remarks = item.Remarks,
             };

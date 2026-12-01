@@ -9,8 +9,6 @@ public partial class AddGroupServerWindow
         Loaded += Window_Loaded;
         PreviewKeyDown += AddGroupServerWindow_PreviewKeyDown;
         lstChild.SelectionChanged += LstChild_SelectionChanged;
-        menuSelectAllChild.Click += MenuSelectAllChild_Click;
-        tabControl.SelectionChanged += TabControl_SelectionChanged;
 
         cmbCoreType.ItemsSource = Global.CoreTypes;
         cmbPolicyGroupType.ItemsSource = new List<string>
@@ -21,7 +19,6 @@ public partial class AddGroupServerWindow
             ResUI.TbRoundRobin,
             ResUI.TbLeastLoad,
         };
-        cmbFilter.ItemsSource = Global.PolicyGroupDefaultFilterList;
 
         this.WhenActivated(disposables =>
         {
@@ -33,25 +30,18 @@ public partial class AddGroupServerWindow
             this.Bind(ViewModel, vm => vm.SelectedSource.Remarks, v => v.txtRemarks.Text).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.CoreType, v => v.cmbCoreType.Text).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.PolicyGroupType, v => v.cmbPolicyGroupType.Text).DisposeWith(disposables);
-            this.OneWayBind(ViewModel, vm => vm.SubItems, v => v.cmbSubChildItems.ItemsSource).DisposeWith(disposables);
-            this.Bind(ViewModel, vm => vm.SelectedSubItem, v => v.cmbSubChildItems.SelectedItem).DisposeWith(disposables);
-            this.Bind(ViewModel, vm => vm.Filter, v => v.cmbFilter.Text).DisposeWith(disposables);
 
             this.OneWayBind(ViewModel, vm => vm.ChildItemsObs, v => v.lstChild.ItemsSource).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.SelectedChild, v => v.lstChild.SelectedItem).DisposeWith(disposables);
 
-            this.OneWayBind(ViewModel, vm => vm.AllProfilePreviewItemsObs, v => v.lstPreviewChild.ItemsSource).DisposeWith(disposables);
 
             this.BindCommand(ViewModel, vm => vm.AddCmd, v => v.menuAddChildServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.RemoveCmd, v => v.menuRemoveChildServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.MoveTopCmd, v => v.menuMoveTop).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.MoveUpCmd, v => v.menuMoveUp).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.MoveDownCmd, v => v.menuMoveDown).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.MoveBottomCmd, v => v.menuMoveBottom).DisposeWith(disposables);
 
             this.BindCommand(ViewModel, vm => vm.SaveCmd, v => v.btnSave).DisposeWith(disposables);
         });
-        WindowsUtils.SetDarkBorder(this, ConfigTextHandler.Config.UiItem.CurrentTheme);
     }
 
     private void InitializeData(ProfileItem profileItem)
@@ -59,16 +49,14 @@ public partial class AddGroupServerWindow
         switch (profileItem.ConfigType)
         {
             case EConfigType.PolicyGroup:
-                Title = ResUI.TbConfigTypePolicyGroup;
+                Title = "Policy group";
+                txtTitle.Text = profileItem.Remarks.IsNullOrEmpty() ? "Policy group" : profileItem.Remarks;
                 break;
 
             case EConfigType.ProxyChain:
-                Title = ResUI.TbConfigTypeProxyChain;
+                Title = "Proxy chain";
+                txtTitle.Text = profileItem.Remarks.IsNullOrEmpty() ? "Proxy chain" : profileItem.Remarks;
                 gridPolicyGroup.Visibility = Visibility.Collapsed;
-                if (tabControl.Items.Count > 0)
-                {
-                    tabControl.Items.RemoveAt(0);
-                }
                 break;
         }
     }
@@ -125,36 +113,6 @@ public partial class AddGroupServerWindow
         if (ViewModel != null)
         {
             ViewModel.SelectedChildren = lstChild.SelectedItems.Cast<ProfileItem>().ToList();
-        }
-    }
-
-    private void MenuSelectAllChild_Click(object sender, RoutedEventArgs e)
-    {
-        lstChild.SelectAll();
-    }
-
-    private async void TabControl_SelectionChanged(object? sender, System.Windows.Controls.SelectionChangedEventArgs e)
-    {
-        try
-        {
-            if (e.Source is not System.Windows.Controls.TabControl tc)
-            {
-                return;
-            }
-            if (!(tc.SelectedIndex == tc.Items.Count - 1 && tc.Items.Count > 0))
-            {
-                return;
-            }
-            if (ViewModel == null)
-            {
-                return;
-            }
-
-            await ViewModel.UpdatePreviewList();
-        }
-        catch
-        {
-            // ignored
         }
     }
 }

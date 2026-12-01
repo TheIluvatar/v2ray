@@ -1,7 +1,6 @@
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
-using MaterialDesignThemes.Wpf;
 using v2rayN.Base;
 using Point = System.Windows.Point;
 
@@ -15,16 +14,15 @@ public partial class ProfilesView
     public ProfilesView()
     {
         InitializeComponent();
-        lstGroup.MaxHeight = Math.Floor(SystemParameters.WorkArea.Height * 0.20 / 40) * 40;
 
         _config = ConfigTextHandler.Config;
 
-        btnAutofitColumnWidth.Click += BtnAutofitColumnWidth_Click;
         txtServerFilter.PreviewKeyDown += TxtServerFilter_PreviewKeyDown;
         lstProfiles.PreviewKeyDown += LstProfiles_PreviewKeyDown;
         lstProfiles.SelectionChanged += LstProfiles_SelectionChanged;
         lstProfiles.LoadingRow += LstProfiles_LoadingRow;
         menuSelectAll.Click += menuSelectAll_Click;
+        menuMoveToGroup.SubmenuOpened += MenuMoveToGroup_SubmenuOpened;
 
         if (_config.UiItem.EnableDragDropSort)
         {
@@ -51,14 +49,9 @@ public partial class ProfilesView
             this.BindCommand(ViewModel, vm => vm.RemoveServerCmd, v => v.menuRemoveServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.RemoveDuplicateServerCmd, v => v.menuRemoveDuplicateServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.CopyServerCmd, v => v.menuCopyServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.SetDefaultServerCmd, v => v.menuSetDefaultServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.ShareServerCmd, v => v.menuShareServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.GenGroupAllServerCmd, v => v.menuGenGroupAllServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.GenGroupRegionServerCmd, v => v.menuGenGroupRegionServer).DisposeWith(disposables);
 
             //servers move
-            this.OneWayBind(ViewModel, vm => vm.SubItems, v => v.cmbMoveToGroup.ItemsSource).DisposeWith(disposables);
-            this.Bind(ViewModel, vm => vm.SelectedMoveToGroup, v => v.cmbMoveToGroup.SelectedItem).DisposeWith(disposables);
 
             this.BindCommand(ViewModel, vm => vm.MoveTopCmd, v => v.menuMoveTop).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.MoveUpCmd, v => v.menuMoveUp).DisposeWith(disposables);
@@ -66,22 +59,12 @@ public partial class ProfilesView
             this.BindCommand(ViewModel, vm => vm.MoveBottomCmd, v => v.menuMoveBottom).DisposeWith(disposables);
 
             //servers ping
-            this.BindCommand(ViewModel, vm => vm.MixedTestServerCmd, v => v.menuMixedTestServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.TcpingServerCmd, v => v.menuTcpingServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.RealPingServerCmd, v => v.menuRealPingServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.UdpTestServerCmd, v => v.menuUdpTestServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.SpeedServerCmd, v => v.menuSpeedServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.SortServerResultCmd, v => v.menuSortServerResult).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.RemoveInvalidServerResultCmd, v => v.menuRemoveInvalidServerResult).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.FastRealPingCmd, v => v.btnFastRealPing).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.SpeedTestCmd, v => v.btnSpeedTest).DisposeWith(disposables);
 
             //servers export
-            this.BindCommand(ViewModel, vm => vm.Export2ClientConfigCmd, v => v.menuExport2ClientConfig).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.Export2ClientConfigClipboardCmd, v => v.menuExport2ClientConfigClipboard).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.Export2ShareUrlCmd, v => v.menuExport2ShareUrl).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.Export2ShareUrlBase64Cmd, v => v.menuExport2ShareUrlBase64).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.Export2InnerUriCmd, v => v.menuExport2InnerUri).DisposeWith(disposables);
 
             ViewModel.ShowYesNoInteraction.RegisterHandler(interaction =>
             {
@@ -159,14 +142,9 @@ public partial class ProfilesView
 
     public async Task ShareServer(string url)
     {
-        var img = QRCodeWindowsUtils.GetQRCode(url);
-        var dialog = new QrcodeView()
-        {
-            imgQrcode = { Source = img },
-            txtContent = { Text = url },
-        };
-
-        await DialogHost.Show(dialog, "RootDialog");
+        var name = (lstProfiles.SelectedItem as ProfileItemModel)?.Remarks ?? "Share";
+        new ShareWindow(name, url) { Owner = Window.GetWindow(this) }.ShowDialog();
+        await Task.CompletedTask;
     }
 
     public void RefreshServersBiz()
@@ -262,8 +240,8 @@ public partial class ProfilesView
             switch (e.Key)
             {
                 case Key.Enter:
-                    //case Key.Return:
-                    ViewModel?.SetDefaultServer();
+                    ViewModel?.EditServerAsync();
+                    e.Handled = true;
                     break;
 
                 case Key.Delete:
@@ -292,11 +270,6 @@ public partial class ProfilesView
                     break;
             }
         }
-    }
-
-    private void BtnAutofitColumnWidth_Click(object sender, RoutedEventArgs e)
-    {
-        AutofitColumnWidth();
     }
 
     private void AutofitColumnWidth()
@@ -328,42 +301,6 @@ public partial class ProfilesView
 
     private void RestoreUI()
     {
-        try
-        {
-            var lvColumnItem = _config.UiItem.MainColumnItem.OrderBy(t => t.Index).ToList();
-            var displayIndex = 0;
-            foreach (var item in lvColumnItem)
-            {
-                foreach (var item2 in lstProfiles.Columns.Cast<MyDGTextColumn>())
-                {
-                    if (item2.ExName == item.Name)
-                    {
-                        if (item.Width < 0)
-                        {
-                            item2.Visibility = Visibility.Hidden;
-                        }
-                        else
-                        {
-                            item2.Width = item.Width;
-                            item2.DisplayIndex = displayIndex++;
-                        }
-                        if (item.Name.StartsWith("to", StringComparison.CurrentCultureIgnoreCase))
-                        {
-                            item2.Visibility = _config.GuiItem.EnableStatistics ? Visibility.Visible : Visibility.Hidden;
-                        }
-                        if (item.Name.Equals("IpInfo", StringComparison.CurrentCultureIgnoreCase))
-                        {
-                            item2.Visibility = _config.SpeedTestItem.IPAPIUrl.IsNotEmpty() && !_config.UiItem.HideColumnIpInfo ? Visibility.Visible : Visibility.Hidden;
-                        }
-                    }
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            Logging.SaveLog(_tag, ex);
-        }
-        ApplyColumnPolicy();
     }
 
     private void BtnUpdateSub_Click(object sender, RoutedEventArgs e)
@@ -375,54 +312,26 @@ public partial class ProfilesView
         }
     }
 
-    /// <summary>Columns this build never shows, whatever the saved layout says.</summary>
-    private static readonly HashSet<string> _hiddenColumns = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "TodayUp", "TodayDown", "TotalUp", "TotalDown", "IpInfo",
-    };
-
-    private void ApplyColumnPolicy()
-    {
-        foreach (var col in lstProfiles.Columns.Cast<MyDGTextColumn>())
-        {
-            if (_hiddenColumns.Contains(col.ExName))
-            {
-                col.Visibility = Visibility.Collapsed;
-            }
-            else if (col.ExName == "Remarks" && col.Width.IsAbsolute && col.Width.Value < 280)
-            {
-                col.Width = 280;
-            }
-            else if (col.ExName == "SpeedVal")
-            {
-                col.Visibility = Visibility.Visible;
-                if (col.Width.IsAbsolute && col.Width.Value < 144)
-                {
-                    col.Width = 144;
-                }
-            }
-        }
-    }
-
     private void StorageUI()
     {
-        try
+    }
+
+    private void MenuMoveToGroup_SubmenuOpened(object sender, RoutedEventArgs e)
+    {
+        if (e.OriginalSource != menuMoveToGroup || ViewModel?.SubItems is not { } subs)
         {
-            List<ColumnItem> lvColumnItem = [];
-            foreach (var item2 in lstProfiles.Columns.Cast<MyDGTextColumn>())
-            {
-                lvColumnItem.Add(new()
-                {
-                    Name = item2.ExName,
-                    Width = (int)(item2.Visibility == Visibility.Visible ? item2.ActualWidth : -1),
-                    Index = item2.DisplayIndex
-                });
-            }
-            _config.UiItem.MainColumnItem = lvColumnItem;
+            return;
         }
-        catch (Exception ex)
+        menuMoveToGroup.Items.Clear();
+        foreach (var sub in subs.Where(t => t.Id.IsNotEmpty()))
         {
-            Logging.SaveLog(_tag, ex);
+            var item = new MenuItem { Header = sub.Remarks };
+            item.Click += (_, _) => ViewModel.SelectedMoveToGroup = sub;
+            menuMoveToGroup.Items.Add(item);
+        }
+        if (menuMoveToGroup.Items.Count == 0)
+        {
+            menuMoveToGroup.Items.Add(new MenuItem { Header = "No groups yet", IsEnabled = false });
         }
     }
 

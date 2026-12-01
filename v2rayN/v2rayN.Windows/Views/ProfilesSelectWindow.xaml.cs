@@ -9,21 +9,15 @@ public partial class ProfilesSelectWindow
     public ProfilesSelectWindow()
     {
         InitializeComponent();
-        lstGroup.MaxHeight = Math.Floor(SystemParameters.WorkArea.Height * 0.20 / 40) * 40;
-
-        btnAutofitColumnWidth.Click += BtnAutofitColumnWidth_Click;
         txtServerFilter.PreviewKeyDown += TxtServerFilter_PreviewKeyDown;
         lstProfiles.PreviewKeyDown += LstProfiles_PreviewKeyDown;
         lstProfiles.SelectionChanged += LstProfiles_SelectionChanged;
-        lstProfiles.LoadingRow += LstProfiles_LoadingRow;
 
         this.WhenActivated(disposables =>
         {
             this.OneWayBind(ViewModel, vm => vm.ProfileItems, v => v.lstProfiles.ItemsSource).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.SelectedProfile, v => v.lstProfiles.SelectedItem).DisposeWith(disposables);
 
-            this.OneWayBind(ViewModel, vm => vm.SubItems, v => v.lstGroup.ItemsSource).DisposeWith(disposables);
-            this.Bind(ViewModel, vm => vm.SelectedSub, v => v.lstGroup.SelectedItem).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.ServerFilter, v => v.txtServerFilter.Text).DisposeWith(disposables);
 
             this.BindCommand(ViewModel, vm => vm.SaveCmd, v => v.btnSave).DisposeWith(disposables);
@@ -39,7 +33,6 @@ public partial class ProfilesSelectWindow
             }).DisposeWith(disposables);
         });
 
-        WindowsUtils.SetDarkBorder(this, ConfigTextHandler.Config.UiItem.CurrentTheme);
     }
 
     private void AllowMultiSelect(bool allow)
@@ -69,26 +62,12 @@ public partial class ProfilesSelectWindow
         }
     }
 
-    private void LstProfiles_LoadingRow(object? sender, DataGridRowEventArgs e)
-    {
-        e.Row.Header = $" {e.Row.GetIndex() + 1}";
-    }
 
     private void LstProfiles_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
         ViewModel?.SelectFinish();
     }
 
-    private void LstProfiles_ColumnHeader_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not DataGridColumnHeader colHeader || colHeader.TabIndex < 0 || colHeader.Column == null)
-        {
-            return;
-        }
-
-        var colName = ((MyDGTextColumn)colHeader.Column).ExName;
-        ViewModel?.SortServer(colName);
-    }
 
     private void menuSelectAll_Click(object sender, RoutedEventArgs e)
     {
@@ -121,10 +100,6 @@ public partial class ProfilesSelectWindow
         }
     }
 
-    private void BtnAutofitColumnWidth_Click(object sender, RoutedEventArgs e)
-    {
-        AutofitColumnWidth();
-    }
 
     private void AutofitColumnWidth()
     {

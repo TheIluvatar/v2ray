@@ -3,274 +3,190 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:base="clr-namespace:v2rayN.Base"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:reactiveui="http://reactiveui.net"
-    xmlns:resx="clr-namespace:ServiceLib.Resx;assembly=ServiceLib"
     xmlns:tb="clr-namespace:H.NotifyIcon;assembly=H.NotifyIcon.Wpf"
     xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
-    d:DesignHeight="450"
-    d:DesignWidth="800"
     x:TypeArguments="vms:StatusBarViewModel"
-    Style="{StaticResource ViewGlobal}"
-    mc:Ignorable="d">
-    <Grid>
-        <materialDesign:ColorZone
-            Height="auto"
-            Margin="{StaticResource Margin4}"
-            Mode="Standard">
-            <DockPanel>
-                <StackPanel
-                    Visibility="Collapsed"
-                    Margin="{StaticResource MarginLeftRight8}"
-                    VerticalAlignment="Center"
-                    DockPanel.Dock="Right">
-                    <TextBlock
-                        x:Name="txtSpeedProxyDisplay"
-                        HorizontalAlignment="Right"
-                        Style="{StaticResource StatusbarItem}" />
-                    <Border Margin="1" />
-                    <TextBlock
-                        x:Name="txtSpeedDirectDisplay"
-                        HorizontalAlignment="Right"
-                        Style="{StaticResource StatusbarItem}" />
-                </StackPanel>
+    Style="{StaticResource ViewGlobal}">
+    <!--  Status bar: 32 high, 4/12 padding, 16 gap, caption text.  -->
+    <Grid Height="32" Margin="12,0">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel
+            VerticalAlignment="Center"
+            Background="Transparent"
+            Cursor="Hand"
+            Orientation="Horizontal"
+            ToolTip="Your public IP and country. Click to check again.">
+            <base:LucideIcon
+                x:Name="txtRunningInfoDisplay"
+                Icon="globe"
+                Stroke="{DynamicResource IconSecondaryBrush}" />
+            <TextBlock
+                x:Name="txtConnectionInfo"
+                Margin="8,0,0,0"
+                Style="{StaticResource TextCaption}"
+                Text="Disconnected" />
+            <StackPanel
+                x:Name="spWarning"
+                Margin="16,0,0,0"
+                Orientation="Horizontal"
+                Visibility="Collapsed">
+                <base:LucideIcon Icon="triangle-exclamation-point" Stroke="{DynamicResource StatusWarningBrush}" />
+                <TextBlock
+                    x:Name="txtWarning"
+                    MaxWidth="420"
+                    Margin="6,0,0,0"
+                    FontSize="{DynamicResource FontCaption}"
+                    Foreground="{DynamicResource StatusWarningBrush}"
+                    TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </StackPanel>
 
-                <StackPanel
-                    Visibility="Collapsed"
-                    Width="Auto"
-                    Margin="{StaticResource MarginLeftRight8}"
+        <StackPanel
+            Grid.Column="2"
+            VerticalAlignment="Center"
+            Orientation="Horizontal"
+            ToolTip="Blocks all traffic if the connection drops or the app crashes">
+            <base:LucideIcon Icon="shield-check" />
+            <TextBlock
+                Margin="8,0"
+                VerticalAlignment="Center"
+                FontSize="{DynamicResource FontCaption}"
+                Text="Kill switch" />
+            <CheckBox
+                x:Name="togKillSwitch"
+                AutomationProperties.Name="Kill switch"
+                Style="{StaticResource ToggleSwitchCheckBox}" />
+        </StackPanel>
+        <Border
+            Grid.Column="3"
+            Width="1"
+            Height="16"
+            Margin="16,0"
+            Background="{DynamicResource BorderDefaultBrush}" />
+        <ToggleButton
+            x:Name="btnAppRouting"
+            Grid.Column="4"
+            Height="24"
+            MinHeight="24"
+            Padding="8,4"
+            AutomationProperties.Name="Apps using VPN"
+            Style="{StaticResource SubtleButton}">
+            <StackPanel Orientation="Horizontal">
+                <base:LucideIcon Icon="app-window" />
+                <TextBlock
+                    x:Name="txtAppRouting"
+                    Margin="8,0"
                     VerticalAlignment="Center"
-                    DockPanel.Dock="Left">
-                    <TextBlock x:Name="txtInboundDisplay" Style="{StaticResource StatusbarItem}" />
-                    <Border Margin="1" />
-                    <TextBlock x:Name="txtInboundLanDisplay" Style="{StaticResource StatusbarItem}" />
-                </StackPanel>
+                    FontSize="{DynamicResource FontCaption}"
+                    Text="Apps: all use VPN" />
+                <base:LucideIcon Icon="chevron-down" />
+            </StackPanel>
+        </ToggleButton>
 
-                <!--  Public IP · country, plus IP-leak / weak-security warnings.  -->
-                <StackPanel
-                    Margin="12,0,8,0"
-                    VerticalAlignment="Center"
-                    DockPanel.Dock="Left"
-                    Orientation="Horizontal">
-                    <base:LucideIcon Margin="0,0,8,0" VerticalAlignment="Center" Icon="globe" Size="16" Stroke="{DynamicResource TextSecondaryBrush}" />
+        <!--  Apps using VPN flyout (Figma "Flyout/App routing"): 340 wide, 12 padding, 8 gap.  -->
+        <Popup
+            x:Name="popAppRouting"
+            AllowsTransparency="True"
+            HorizontalOffset="12"
+            IsOpen="{Binding IsChecked, ElementName=btnAppRouting}"
+            Placement="Top"
+            PlacementTarget="{Binding ElementName=btnAppRouting}"
+            PopupAnimation="Fade"
+            StaysOpen="False"
+            VerticalOffset="20">
+            <Border
+                Width="340"
+                Padding="12"
+                Style="{StaticResource FlyoutSurface}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource TextBodyStrong}" Text="Apps using VPN" />
                     <TextBlock
-                        x:Name="txtConnectionInfo"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource TextSecondaryBrush}"
-                        Style="{StaticResource StatusbarItem}" />
-                    <StackPanel
-                        x:Name="spWarning"
-                        Margin="16,0,0,0"
-                        VerticalAlignment="Center"
-                        Orientation="Horizontal"
-                        Visibility="Collapsed">
-                        <base:LucideIcon Margin="0,0,6,0" VerticalAlignment="Center" Icon="triangle-exclamation-point" Size="16" Stroke="{DynamicResource StatusDangerBrush}" />
-                        <TextBlock
-                            x:Name="txtWarning"
-                            MaxWidth="560"
-                            VerticalAlignment="Center"
-                            Foreground="{DynamicResource StatusDangerBrush}"
-                            Style="{StaticResource StatusbarItem}"
-                            TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                </StackPanel>
-
-                <!--  Apps routing (rightmost): which apps use the VPN.  -->
-                <Grid Margin="0,0,8,0" DockPanel.Dock="Right">
-                    <ToggleButton
-                        x:Name="btnAppRouting"
-                        Padding="8,4"
-                        VerticalAlignment="Center"
-                        AutomationProperties.Name="Apps using VPN"
-                        Cursor="Hand"
-                        Style="{StaticResource MaterialDesignFlatToggleButton}"
-                        Width="Auto"
+                        Margin="0,8,0,0"
+                        Style="{StaticResource TextCaption}"
+                        Text="Works through Tun, which turns on automatically when you connect."
+                        TextWrapping="Wrap" />
+                    <RadioButton
+                        x:Name="rbAllApps"
+                        Margin="0,12,0,0"
+                        Content="All apps"
+                        GroupName="AppRouting" />
+                    <RadioButton
+                        x:Name="rbOnlySelected"
+                        Margin="0,12,0,0"
+                        Content="Only selected apps"
+                        GroupName="AppRouting" />
+                    <RadioButton
+                        x:Name="rbAllExcept"
+                        Margin="0,12,0,0"
+                        Content="All apps except selected"
+                        GroupName="AppRouting" />
+                    <Border Margin="0,12,0,8" Style="{StaticResource Divider}" />
+                    <Border
                         Height="28"
-                        materialDesign:ButtonAssist.CornerRadius="4">
-                        <StackPanel Orientation="Horizontal">
-                            <base:LucideIcon Icon="app-window" Size="16" Stroke="{DynamicResource TextSecondaryBrush}" />
-                            <TextBlock
-                                x:Name="txtAppRouting"
-                                Margin="8,0"
-                                VerticalAlignment="Center"
-                                Foreground="{DynamicResource TextPrimaryBrush}"
-                                Style="{StaticResource StatusbarItem}" />
-                            <base:LucideIcon Icon="chevron-down" Size="14" Stroke="{DynamicResource TextSecondaryBrush}" />
-                        </StackPanel>
-                    </ToggleButton>
-                    <Popup
-                        x:Name="popAppRouting"
-                        AllowsTransparency="True"
-                        IsOpen="{Binding IsChecked, ElementName=btnAppRouting}"
-                        Placement="Top"
-                        PlacementTarget="{Binding ElementName=btnAppRouting}"
-                        HorizontalOffset="-252"
-                        VerticalOffset="-8"
-                        StaysOpen="False">
-                        <Border
-                            Width="340"
-                            Margin="16"
-                            Padding="12"
-                            Background="{DynamicResource LayerBrush}"
-                            BorderBrush="{DynamicResource BorderDefaultBrush}"
-                            BorderThickness="1"
-                            CornerRadius="8">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="24" Opacity="0.18" ShadowDepth="8" Direction="270" />
-                            </Border.Effect>
-                            <StackPanel>
-                                <TextBlock FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Text="Apps using VPN" />
-                                <TextBlock
-                                    Margin="0,4,0,8"
-                                    FontSize="12"
-                                    Foreground="{DynamicResource TextSecondaryBrush}"
-                                    Text="Works through Tun, which turns on automatically when you connect."
-                                    TextWrapping="Wrap" />
-                                <RadioButton x:Name="rbAllApps" Margin="0,4" Content="All apps" GroupName="AppRouting" />
-                                <RadioButton x:Name="rbOnlySelected" Margin="0,4" Content="Only selected apps" GroupName="AppRouting" />
-                                <RadioButton x:Name="rbAllExcept" Margin="0,4" Content="All apps except selected" GroupName="AppRouting" />
-                                <Border Height="1" Margin="0,8" Background="{DynamicResource BorderDefaultBrush}" />
-                                <Grid Height="28">
-                                    <TextBox
-                                        x:Name="txtAppSearch"
-                                        Padding="28,0,8,0"
-                                        VerticalContentAlignment="Center"
-                                        materialDesign:HintAssist.Hint="Search apps"
-                                        Style="{StaticResource MaterialDesignOutlinedTextBox}"
-                                        Height="28" />
-                                    <base:LucideIcon
-                                        Margin="8,0,0,0"
-                                        HorizontalAlignment="Left"
-                                        IsHitTestVisible="False"
-                                        Icon="search"
-                                        Size="16"
-                                        Stroke="{DynamicResource TextSecondaryBrush}" />
-                                </Grid>
-                                <ListBox
-                                    x:Name="lstApps"
-                                    MaxHeight="240"
-                                    Margin="0,8,0,0"
-                                    ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                                    <ListBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <CheckBox VerticalContentAlignment="Center" IsChecked="{Binding IsSelected, Mode=TwoWay}">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <base:LucideIcon Margin="4,0,12,0" Icon="app-window" Size="16" Stroke="{DynamicResource TextSecondaryBrush}" />
-                                                    <TextBlock VerticalAlignment="Center" Text="{Binding Title}" ToolTip="{Binding Name}" />
-                                                </StackPanel>
-                                            </CheckBox>
-                                        </DataTemplate>
-                                    </ListBox.ItemTemplate>
-                                </ListBox>
-                                <Button
-                                    x:Name="btnAddApp"
-                                    Margin="0,8,0,0"
-                                    Padding="4"
-                                    HorizontalAlignment="Left"
-                                    Foreground="{DynamicResource AccentBrush}"
-                                    Style="{StaticResource MaterialDesignFlatButton}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <base:LucideIcon Margin="0,0,8,0" Icon="plus" Size="16" Stroke="{DynamicResource AccentBrush}" />
-                                        <TextBlock Text="Add app…" />
-                                    </StackPanel>
-                                </Button>
-                            </StackPanel>
-                        </Border>
-                    </Popup>
-                </Grid>
-
-                <Border
-                    Width="1"
-                    Height="16"
-                    Margin="8,0"
-                    VerticalAlignment="Center"
-                    Background="{DynamicResource BorderDefaultBrush}"
-                    DockPanel.Dock="Right" />
-
-                <!--  Kill switch: blocks all traffic outside the VPN while connected.  -->
-                <StackPanel
-                    Margin="8,0"
-                    VerticalAlignment="Center"
-                    DockPanel.Dock="Right"
-                    Orientation="Horizontal"
-                    ToolTip="While connected, block all internet traffic that isn't going through the VPN">
-                    <base:LucideIcon Icon="shield-check" Size="16" Stroke="{DynamicResource TextSecondaryBrush}" />
-                    <TextBlock
-                        Margin="8,0"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource TextPrimaryBrush}"
-                        Style="{StaticResource StatusbarItem}"
-                        Text="Kill switch" />
-                    <ToggleButton
-                        x:Name="togKillSwitch"
-                        AutomationProperties.Name="Kill switch"
-                        Style="{StaticResource MaterialDesignSwitchToggleButton}" />
-                </StackPanel>
-
-                <!--  Tun is automatic now (on whenever connected); switch kept hidden for upstream bindings.  -->
-                <StackPanel
-                    x:Name="spEnableTun"
-                    Visibility="Collapsed"
-                    Width="Auto"
-                    Margin="{StaticResource MarginLeftRight8}"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Center"
-                    DockPanel.Dock="Right"
-                    Orientation="Horizontal">
-                    <TextBlock
-                        Margin="{StaticResource MarginLeftRight8}"
-                        VerticalAlignment="Center"
-                        Style="{StaticResource StatusbarItem}"
-                        Text="{x:Static resx:ResUI.TbEnableTunAs}" />
-                    <ToggleButton
-                        x:Name="togEnableTun"
-                        Margin="{StaticResource Margin4}"
+                        Background="{DynamicResource LayerAltBrush}"
+                        BorderBrush="{DynamicResource BorderDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="4">
+                        <Grid>
+                            <base:LucideIcon
+                                Margin="8,0,0,0"
+                                HorizontalAlignment="Left"
+                                Icon="search"
+                                Stroke="{DynamicResource IconSecondaryBrush}" />
+                            <TextBox
+                                x:Name="txtAppSearch"
+                                MinHeight="26"
+                                Margin="24,0,0,0"
+                                Padding="4,0"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Tag="Search apps" />
+                        </Grid>
+                    </Border>
+                    <ScrollViewer
+                        Height="192"
+                        Margin="0,8,0,0"
+                        VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="lstApps">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox
+                                        Height="32"
+                                        Padding="4,0"
+                                        IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                        ToolTip="{Binding Name}">
+                                        <StackPanel Margin="4,0,0,0" Orientation="Horizontal">
+                                            <base:LucideIcon Icon="app-window" />
+                                            <TextBlock
+                                                Margin="12,0,0,0"
+                                                VerticalAlignment="Center"
+                                                Text="{Binding Title}" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <Button
+                        x:Name="btnAddApp"
+                        Margin="0,8,0,0"
                         HorizontalAlignment="Left"
-                        VerticalAlignment="Center"
-                        AutomationProperties.Name="{x:Static resx:ResUI.TbEnableTunAs}" />
+                        Style="{StaticResource SubtleButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <base:LucideIcon Icon="plus" />
+                            <TextBlock Margin="8,0,0,0" Text="Add app…" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
-
-                <StackPanel
-                    Visibility="Collapsed"
-                    Margin="{StaticResource MarginLeftRight8}"
-                    VerticalAlignment="Center"
-                    DockPanel.Dock="Left"
-                    Orientation="Horizontal">
-                    <ComboBox
-                        x:Name="cmbSystemProxy"
-                        Width="160"
-                        Margin="{StaticResource MarginLeftRight8}"
-                        materialDesign:HintAssist.Hint="{x:Static resx:ResUI.menuSystemproxy}"
-                        AutomationProperties.Name="{x:Static resx:ResUI.menuSystemproxy}"
-                        FontSize="{DynamicResource StdFontSize}"
-                        Style="{StaticResource MaterialDesignFloatingHintComboBox}">
-                        <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyClear}" />
-                        <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxySet}" />
-                        <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyNothing}" />
-                        <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyPac}" />
-                    </ComboBox>
-
-                    <ComboBox
-                        x:Name="cmbRoutings2"
-                        Width="160"
-                        Margin="{StaticResource MarginLeftRight8}"
-                        materialDesign:HintAssist.Hint="{x:Static resx:ResUI.menuRouting}"
-                        AutomationProperties.Name="{x:Static resx:ResUI.menuRouting}"
-                        DisplayMemberPath="Remarks"
-                        FontSize="{DynamicResource StdFontSize}"
-                        Style="{StaticResource MaterialDesignFloatingHintComboBox}" />
-                </StackPanel>
-
-                <StackPanel
-                    Visibility="Collapsed" Margin="{StaticResource MarginLeftRight8}" VerticalAlignment="Center">
-                    <TextBlock x:Name="txtRunningServerDisplay" Style="{StaticResource StatusbarItem}" />
-                    <Border Margin="1" />
-                    <TextBlock x:Name="txtRunningInfoDisplay" Style="{StaticResource StatusbarItem}" />
-                </StackPanel>
-            </DockPanel>
-        </materialDesign:ColorZone>
+            </Border>
+        </Popup>
 
         <tb:TaskbarIcon
             x:Name="tbNotify"
@@ -278,109 +194,14 @@
             NoLeftClickDelay="True"
             ToolTipText="V2Ray">
             <tb:TaskbarIcon.ContextMenu>
-                <ContextMenu Style="{StaticResource DefContextMenu}">
+                <ContextMenu>
                     <MenuItem
                         x:Name="menuOpenApp"
-                        Height="{StaticResource MenuItemHeight}"
                         FontWeight="SemiBold"
                         Header="Open app" />
-                    <MenuItem x:Name="menuConnectToggle" Height="{StaticResource MenuItemHeight}" />
-                    <MenuItem
-                        Visibility="Collapsed"
-                        x:Name="menuSystemProxyClear"
-                        Height="{StaticResource MenuItemHeight}"
-                        AutomationProperties.Name="{x:Static resx:ResUI.menuSystemProxyClear}">
-                        <MenuItem.Header>
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    x:Name="menuSystemProxyClear2"
-                                    Margin="{StaticResource MarginRight8}"
-                                    VerticalAlignment="Center"
-                                    Kind="Check" />
-                                <TextBlock Text="{x:Static resx:ResUI.menuSystemProxyClear}" />
-                            </StackPanel>
-                        </MenuItem.Header>
-                    </MenuItem>
-                    <MenuItem
-                        Visibility="Collapsed"
-                        x:Name="menuSystemProxySet"
-                        Height="{StaticResource MenuItemHeight}"
-                        AutomationProperties.Name="{x:Static resx:ResUI.menuSystemProxySet}">
-                        <MenuItem.Header>
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    x:Name="menuSystemProxySet2"
-                                    Margin="{StaticResource MarginRight8}"
-                                    VerticalAlignment="Center"
-                                    Kind="Check" />
-                                <TextBlock Text="{x:Static resx:ResUI.menuSystemProxySet}" />
-                            </StackPanel>
-                        </MenuItem.Header>
-                    </MenuItem>
-                    <MenuItem
-                        Visibility="Collapsed"
-                        x:Name="menuSystemProxyNothing"
-                        Height="{StaticResource MenuItemHeight}"
-                        AutomationProperties.Name="{x:Static resx:ResUI.menuSystemProxyNothing}">
-                        <MenuItem.Header>
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    x:Name="menuSystemProxyNothing2"
-                                    Margin="{StaticResource MarginRight8}"
-                                    VerticalAlignment="Center"
-                                    Kind="Check" />
-                                <TextBlock Text="{x:Static resx:ResUI.menuSystemProxyNothing}" />
-                            </StackPanel>
-                        </MenuItem.Header>
-                    </MenuItem>
-                    <MenuItem
-                        Visibility="Collapsed"
-                        x:Name="menuSystemProxyPac"
-                        Height="{StaticResource MenuItemHeight}"
-                        AutomationProperties.Name="{x:Static resx:ResUI.menuSystemProxyPac}">
-                        <MenuItem.Header>
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    x:Name="menuSystemProxyPac2"
-                                    Margin="{StaticResource MarginRight8}"
-                                    VerticalAlignment="Center"
-                                    Kind="Check" />
-                                <TextBlock Text="{x:Static resx:ResUI.menuSystemProxyPac}" />
-                            </StackPanel>
-                        </MenuItem.Header>
-                    </MenuItem>
-                    <Separator Visibility="Collapsed" />
-                    <MenuItem
-                        Visibility="Collapsed"
-                        x:Name="menuAddServerViaClipboard2"
-                        Height="{StaticResource MenuItemHeight}"
-                        Header="{x:Static resx:ResUI.menuAddServerViaClipboard}" />
-                    <MenuItem
-                        Visibility="Collapsed"
-                        x:Name="menuAddServerViaScan2"
-                        Height="{StaticResource MenuItemHeight}"
-                        Header="{x:Static resx:ResUI.menuAddServerViaScan}" />
-                    <MenuItem
-                        Visibility="Collapsed"
-                        x:Name="menuSubUpdate2"
-                        Height="{StaticResource MenuItemHeight}"
-                        Header="{x:Static resx:ResUI.menuSubUpdate}" />
-                    <MenuItem
-                        Visibility="Collapsed"
-                        x:Name="menuSubUpdateViaProxy2"
-                        Height="{StaticResource MenuItemHeight}"
-                        Header="{x:Static resx:ResUI.menuSubUpdateViaProxy}" />
-                    <Separator Visibility="Collapsed" />
-                    <MenuItem
-                        Visibility="Collapsed"
-                        x:Name="menuCopyProxyCmdToClipboard"
-                        Height="{StaticResource MenuItemHeight}"
-                        Header="{x:Static resx:ResUI.menuCopyProxyCmdToClipboard}" />
+                    <MenuItem x:Name="menuConnectToggle" Header="Connect" />
                     <Separator />
-                    <MenuItem
-                        x:Name="menuExit"
-                        Height="{StaticResource MenuItemHeight}"
-                        Header="{x:Static resx:ResUI.menuExit}" />
+                    <MenuItem x:Name="menuExit" Header="Exit" />
                 </ContextMenu>
             </tb:TaskbarIcon.ContextMenu>
         </tb:TaskbarIcon>

@@ -14,4 +14,7 @@ public static class AppEvents
     public static readonly EventChannel<bool> ShutdownRequested = new();
 
     public static readonly EventChannel<ESysProxyType> SysProxyChangeRequested = new();
+
+    /// <summary>Update every subscription (true = through the proxy). Raised by the subscription groups window.</summary>
+    public static readonly EventChannel<bool> UpdateAllSubscriptionsRequested = new();
 }

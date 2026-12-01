@@ -3,340 +3,152 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:base="clr-namespace:v2rayN.Base"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:reactiveui="http://reactiveui.net"
-    xmlns:resx="clr-namespace:ServiceLib.Resx;assembly=ServiceLib"
     xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
-    Title="{x:Static resx:ResUI.menuRoutingRuleSetting}"
-    Width="1000"
+    Title="Edit rule set"
+    Width="960"
     Height="700"
+    MinWidth="760"
+    MinHeight="480"
     x:TypeArguments="vms:RoutingRuleSettingViewModel"
-    ResizeMode="CanResize"
     ShowInTaskbar="False"
     Style="{StaticResource WindowGlobal}"
-    WindowStartupLocation="CenterScreen"
-    mc:Ignorable="d">
-    <DockPanel>
-        <ToolBarTray DockPanel.Dock="Top">
-            <ToolBar
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                ClipToBounds="True"
-                Style="{StaticResource MaterialDesignToolBar}">
-                <Button x:Name="menuRuleAdd">
-                    <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon
-                            Margin="{StaticResource MarginRight8}"
-                            VerticalAlignment="Center"
-                            Kind="Plus" />
-                        <TextBlock Style="{StaticResource ToolbarTextBlock}" Text="{x:Static resx:ResUI.menuRuleAdd}" />
-                    </StackPanel>
-                </Button>
-                <Separator />
-                <Button x:Name="menuImportRulesFromFile">
-                    <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon
-                            Margin="{StaticResource MarginRight8}"
-                            VerticalAlignment="Center"
-                            Kind="Import" />
-                        <TextBlock Style="{StaticResource ToolbarTextBlock}" Text="{x:Static resx:ResUI.menuImportRulesFromFile}" />
-                    </StackPanel>
-                </Button>
-                <Separator />
-                <Button x:Name="menuImportRulesFromClipboard">
-                    <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon
-                            Margin="{StaticResource MarginRight8}"
-                            VerticalAlignment="Center"
-                            Kind="Import" />
-                        <TextBlock Style="{StaticResource ToolbarTextBlock}" Text="{x:Static resx:ResUI.menuImportRulesFromClipboard}" />
-                    </StackPanel>
-                </Button>
-                <Separator />
-                <Button x:Name="menuImportRulesFromUrl">
-                    <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon
-                            Margin="{StaticResource MarginRight8}"
-                            VerticalAlignment="Center"
-                            Kind="Import" />
-                        <TextBlock Style="{StaticResource ToolbarTextBlock}" Text="{x:Static resx:ResUI.menuImportRulesFromUrl}" />
-                    </StackPanel>
-                </Button>
-            </ToolBar>
-        </ToolBarTray>
-
-        <StackPanel
-            Margin="{StaticResource Margin8}"
-            HorizontalAlignment="Right"
-            DockPanel.Dock="Bottom"
-            Orientation="Horizontal">
-            <Button
-                x:Name="btnSave"
-                MinWidth="100"
-                Content="{x:Static resx:ResUI.TbConfirm}"
-                IsDefault="True"
-                Style="{StaticResource DefButton}" />
-            <Button
-                x:Name="btnCancel"
-                MinWidth="100"
-                Margin="{StaticResource MarginLeftRight8}"
-                Content="{x:Static resx:ResUI.TbCancel}"
-                IsCancel="true"
-                Style="{StaticResource DefButton}" />
-        </StackPanel>
-
-        <Grid Margin="{StaticResource Margin8}" DockPanel.Dock="Top">
+    WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <Style
+            x:Key="RuleRow"
+            BasedOn="{StaticResource GridRow}"
+            TargetType="DataGridRow">
+            <EventSetter Event="MouseDoubleClick" Handler="Row_MouseDoubleClick" />
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid Margin="32,24">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
             </Grid.RowDefinitions>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
             <TextBlock
-                Grid.Row="0"
-                Grid.Column="0"
-                Margin="{StaticResource Margin4}"
-                VerticalAlignment="Center"
-                Style="{StaticResource ToolbarTextBlock}"
-                Text="{x:Static resx:ResUI.LvRemarks}" />
-            <StackPanel
-                Grid.Row="0"
-                Grid.Column="1"
-                Orientation="Horizontal">
-
-                <TextBox
-                    x:Name="txtRemarks"
-                    Grid.Row="0"
-                    Grid.Column="1"
-                    Width="300"
-                    Margin="{StaticResource Margin4}"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Center"
-                    AcceptsReturn="True"
-                    Style="{StaticResource DefTextBox}"
-                    TextWrapping="Wrap" />
-
+                x:Name="txtTitle"
+                Margin="0,0,0,16"
+                Style="{StaticResource TextSubtitle}"
+                Text="Rule set" />
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="120" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Name" />
+                    <TextBox x:Name="txtRemarks" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Sort" />
+                    <TextBox x:Name="txtSort" />
+                </StackPanel>
+            </Grid>
+            <Grid Grid.Row="2" Margin="0,24,0,8">
                 <TextBlock
-                    Margin="{StaticResource Margin4}"
                     VerticalAlignment="Center"
-                    Style="{StaticResource ToolbarTextBlock}"
-                    Text="{x:Static resx:ResUI.LvSort}" />
-                <TextBox
-                    x:Name="txtSort"
-                    Width="100"
-                    Margin="{StaticResource Margin4}"
-                    HorizontalAlignment="Left"
-                    AcceptsReturn="True"
-                    Style="{StaticResource DefTextBox}" />
-            </StackPanel>
-
-            <TextBlock
-                Grid.Row="1"
-                Grid.Column="0"
-                Margin="{StaticResource Margin4}"
-                VerticalAlignment="Center"
-                Style="{StaticResource ToolbarTextBlock}"
-                Text="{x:Static resx:ResUI.TbdomainStrategy}" />
-            <StackPanel
-                Grid.Row="1"
-                Grid.Column="1"
-                Orientation="Horizontal">
-                <ComboBox
-                    x:Name="cmbdomainStrategy"
-                    Width="200"
-                    Margin="{StaticResource Margin4}"
-                    Style="{StaticResource DefComboBox}" />
-                <TextBlock
-                    Margin="{StaticResource Margin4}"
-                    VerticalAlignment="Center"
-                    Style="{StaticResource ToolbarTextBlock}"
-                    Text="{x:Static resx:ResUI.TbdomainStrategy4Singbox}" />
-                <ComboBox
-                    x:Name="cmbdomainStrategy4Singbox"
-                    Width="200"
-                    Margin="{StaticResource Margin4}"
-                    Style="{StaticResource DefComboBox}" />
-            </StackPanel>
-
-            <TextBlock
-                Grid.Row="2"
-                Grid.Column="0"
-                Margin="{StaticResource Margin4}"
-                VerticalAlignment="Center"
-                Style="{StaticResource ToolbarTextBlock}"
-                Text="{x:Static resx:ResUI.LvUrl}" />
-            <TextBox
-                x:Name="txtUrl"
-                Grid.Row="2"
-                Grid.Column="1"
-                Width="600"
-                Margin="{StaticResource Margin4}"
-                VerticalAlignment="Center"
-                AcceptsReturn="True"
-                Style="{StaticResource DefTextBox}"
-                TextWrapping="Wrap" />
-
-            <TextBlock
-                Grid.Row="3"
-                Grid.Column="0"
-                Margin="{StaticResource Margin4}"
-                VerticalAlignment="Center"
-                Style="{StaticResource ToolbarTextBlock}"
-                Text="{x:Static resx:ResUI.LvCustomIcon}" />
-            <TextBox
-                x:Name="txtCustomIcon"
-                Grid.Row="3"
-                Grid.Column="1"
-                Width="600"
-                Margin="{StaticResource Margin4}"
-                VerticalAlignment="Center"
-                AcceptsReturn="True"
-                Style="{StaticResource DefTextBox}"
-                TextWrapping="Wrap" />
-            <Button
-                x:Name="btnBrowseCustomIcon"
-                Grid.Row="3"
-                Grid.Column="2"
-                Margin="{StaticResource MarginLeftRight4}"
-                Content="{x:Static resx:ResUI.TbBrowse}"
-                Style="{StaticResource DefButton}" />
-
-            <TextBlock
-                Grid.Row="4"
-                Grid.Column="0"
-                Margin="{StaticResource Margin4}"
-                VerticalAlignment="Center"
-                Style="{StaticResource ToolbarTextBlock}">
-                <Hyperlink Click="linkCustomRulesetPath4Singbox">
-                    <TextBlock Text="{x:Static resx:ResUI.LvCustomRulesetPath4Singbox}" />
-                    <materialDesign:PackIcon Kind="Link" />
-                </Hyperlink>
-            </TextBlock>
-            <TextBox
-                x:Name="txtCustomRulesetPath4Singbox"
-                Grid.Row="4"
-                Grid.Column="1"
-                Width="600"
-                Margin="{StaticResource Margin4}"
-                VerticalAlignment="Center"
-                AcceptsReturn="True"
-                Style="{StaticResource DefTextBox}"
-                TextWrapping="Wrap" />
-            <Button
-                x:Name="btnBrowseCustomRulesetPath4Singbox"
-                Grid.Row="4"
-                Grid.Column="2"
-                Margin="{StaticResource MarginLeftRight4}"
-                Content="{x:Static resx:ResUI.TbBrowse}"
-                Style="{StaticResource DefButton}" />
-        </Grid>
-
-        <TabControl x:Name="tabAdvanced">
-            <TabItem HorizontalAlignment="Left" Header="{x:Static resx:ResUI.menuRuleList}">
+                    Style="{StaticResource TextBodyStrong}"
+                    Text="Rules" />
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <Button x:Name="menuRuleAdd" Style="{StaticResource SubtleButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <base:LucideIcon Icon="plus" />
+                            <TextBlock Margin="8,0,0,0" Text="Add rule" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        x:Name="menuImportRulesFromClipboard"
+                        Margin="4,0,0,0"
+                        Style="{StaticResource SubtleButton}"
+                        ToolTip="Paste rules (JSON) from the clipboard">
+                        <StackPanel Orientation="Horizontal">
+                            <base:LucideIcon Icon="clipboard-paste" />
+                            <TextBlock Margin="8,0,0,0" Text="Paste" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        x:Name="menuMoveUp"
+                        Margin="4,0,0,0"
+                        AutomationProperties.Name="Move up"
+                        Style="{StaticResource IconButton}"
+                        ToolTip="Move up">
+                        <base:LucideIcon Icon="arrow-up" />
+                    </Button>
+                    <Button
+                        x:Name="menuMoveDown"
+                        Margin="4,0,0,0"
+                        AutomationProperties.Name="Move down"
+                        Style="{StaticResource IconButton}"
+                        ToolTip="Move down">
+                        <base:LucideIcon Icon="arrow-down" />
+                    </Button>
+                    <Button
+                        x:Name="menuRuleRemove"
+                        Margin="4,0,0,0"
+                        AutomationProperties.Name="Delete"
+                        Style="{StaticResource IconButton}"
+                        ToolTip="Delete">
+                        <base:LucideIcon Icon="trash" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+            <Border Grid.Row="3" Style="{StaticResource Card}">
                 <DataGrid
                     x:Name="lstRules"
-                    AutoGenerateColumns="False"
-                    BorderThickness="1"
-                    CanUserAddRows="False"
-                    CanUserResizeRows="False"
-                    CanUserSortColumns="False"
-                    EnableRowVirtualization="True"
-                    GridLinesVisibility="All"
-                    HeadersVisibility="Column"
-                    IsReadOnly="True"
-                    Style="{StaticResource DefDataGrid}">
-                    <DataGrid.ContextMenu>
-                        <ContextMenu Style="{StaticResource DefContextMenu}">
-                            <MenuItem
-                                x:Name="menuRuleAdd2"
-                                Height="{StaticResource MenuItemHeight}"
-                                Header="{x:Static resx:ResUI.menuRuleAdd}" />
-                            <MenuItem
-                                x:Name="menuRuleRemove"
-                                Height="{StaticResource MenuItemHeight}"
-                                Header="{x:Static resx:ResUI.menuRuleRemove}"
-                                InputGestureText="Back" />
-                            <MenuItem
-                                x:Name="menuRuleSelectAll"
-                                Height="{StaticResource MenuItemHeight}"
-                                Header="{x:Static resx:ResUI.menuSelectAll}"
-                                InputGestureText="Ctrl+A" />
-                            <MenuItem
-                                x:Name="menuRuleExportSelected"
-                                Height="{StaticResource MenuItemHeight}"
-                                Header="{x:Static resx:ResUI.menuRuleExportSelected}" />
-                            <Separator />
-                            <MenuItem
-                                x:Name="menuMoveTop"
-                                Height="{StaticResource MenuItemHeight}"
-                                Header="{x:Static resx:ResUI.menuMoveTop}"
-                                InputGestureText="T" />
-                            <MenuItem
-                                x:Name="menuMoveUp"
-                                Height="{StaticResource MenuItemHeight}"
-                                Header="{x:Static resx:ResUI.menuMoveUp}"
-                                InputGestureText="U" />
-                            <MenuItem
-                                x:Name="menuMoveDown"
-                                Height="{StaticResource MenuItemHeight}"
-                                Header="{x:Static resx:ResUI.menuMoveDown}"
-                                InputGestureText="D" />
-                            <MenuItem
-                                x:Name="menuMoveBottom"
-                                Height="{StaticResource MenuItemHeight}"
-                                Header="{x:Static resx:ResUI.menuMoveBottom}"
-                                InputGestureText="B" />
-                        </ContextMenu>
-                    </DataGrid.ContextMenu>
+                    RowStyle="{StaticResource RuleRow}"
+                    SelectionMode="Extended"
+                    Style="{StaticResource CardGrid}">
                     <DataGrid.Columns>
-                        <DataGridCheckBoxColumn
-                            Width="60"
-                            Binding="{Binding Enabled}"
-                            Header="" />
+                        <DataGridTemplateColumn Width="48" Header="On">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding Enabled, Mode=OneWay}" IsHitTestVisible="False" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                         <DataGridTextColumn
-                            Width="150"
-                            Binding="{Binding Remarks}"
-                            Header="{x:Static resx:ResUI.LvRemarks}" />
-                        <DataGridTextColumn
-                            Width="100"
-                            Binding="{Binding RuleTypeName}"
-                            Header="{x:Static resx:ResUI.TbRuleType}" />
-                        <DataGridTextColumn
-                            Width="130"
+                            Width="110"
                             Binding="{Binding OutboundTag}"
-                            Header="outboundTag" />
-                        <DataGridTextColumn
-                            Width="100"
-                            Binding="{Binding Port}"
-                            Header="port" />
-                        <DataGridTextColumn
-                            Width="100"
-                            Binding="{Binding Protocols}"
-                            Header="protocol" />
-                        <DataGridTextColumn
-                            Width="120"
-                            Binding="{Binding InboundTags}"
-                            Header="inboundTag" />
-                        <DataGridTextColumn
-                            Width="100"
-                            Binding="{Binding Network}"
-                            Header="network" />
+                            Header="Outbound" />
                         <DataGridTextColumn
                             Width="*"
-                            Binding="{Binding Domains}"
-                            Header="domain / ip / process" />
+                            Binding="{Binding DomainList}"
+                            Header="Domains" />
+                        <DataGridTextColumn
+                            Width="140"
+                            Binding="{Binding IpList}"
+                            Header="IPs" />
+                        <DataGridTextColumn
+                            Width="120"
+                            Binding="{Binding ProcessList}"
+                            Header="Apps" />
+                        <DataGridTextColumn
+                            Width="90"
+                            Binding="{Binding Network}"
+                            Header="Network" />
                     </DataGrid.Columns>
                 </DataGrid>
-            </TabItem>
-        </TabControl>
-    </DockPanel>
+            </Border>
+        </Grid>
+        <Border Grid.Row="1" Style="{StaticResource DialogFooter}">
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button Content="Cancel" IsCancel="True" />
+                <Button
+                    x:Name="btnSave"
+                    Margin="8,0,0,0"
+                    Content="Save"
+                    IsDefault="True"
+                    Style="{StaticResource PrimaryButton}" />
+            </StackPanel>
+        </Border>
+    </Grid>
 </base:WindowBase>

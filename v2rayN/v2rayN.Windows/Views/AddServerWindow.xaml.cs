@@ -203,12 +203,13 @@ public partial class AddServerWindow
             this.BindCommand(ViewModel, vm => vm.SaveCmd, v => v.btnSave).DisposeWith(disposables);
         });
 
-        WindowsUtils.SetDarkBorder(this, ConfigTextHandler.Config.UiItem.CurrentTheme);
     }
 
     private void InitializeData(ProfileItem profileItem)
     {
-        Title = $"{profileItem.ConfigType}";
+        Title = "Edit server";
+        txtProtocol.Text = profileItem.ConfigType.ToString();
+        txtTitle.Text = profileItem.Remarks.IsNullOrEmpty() ? $"New {profileItem.ConfigType} server" : profileItem.Remarks;
         var lstStreamSecurity = new List<string> { string.Empty, Global.StreamSecurity };
         switch (profileItem.ConfigType)
         {

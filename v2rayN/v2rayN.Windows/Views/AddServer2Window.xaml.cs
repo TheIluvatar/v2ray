@@ -38,21 +38,22 @@ public partial class AddServer2Window
                 interaction.SetOutput(fileName);
             }).DisposeWith(disposables);
         });
-        WindowsUtils.SetDarkBorder(this, ConfigTextHandler.Config.UiItem.CurrentTheme);
     }
 
     private void InitializeData(ProfileItem profileItem)
     {
         if (profileItem.ConfigType is EConfigType.Custom)
         {
-            Title = ResUI.menuAddCustomServer;
+            Title = "Custom config server";
+            txtTitle.Text = profileItem.Remarks.IsNullOrEmpty() ? "Custom config" : profileItem.Remarks;
             cmbCoreType.ItemsSource = Utils.GetEnumNames<ECoreType>().Where(t => t != nameof(ECoreType.v2rayN)).ToList();
             gridCustomServer.Visibility = Visibility.Visible;
             gridCustomOutbound.Visibility = Visibility.Collapsed;
         }
         else if (profileItem.ConfigType is EConfigType.Outbound)
         {
-            Title = ResUI.menuAddCustomOutboundServer;
+            Title = "Custom outbound";
+            txtTitle.Text = profileItem.Remarks.IsNullOrEmpty() ? "Custom outbound" : profileItem.Remarks;
             cmbCoreType.ItemsSource = Global.CoreTypes;
             gridCustomServer.Visibility = Visibility.Collapsed;
             gridCustomOutbound.Visibility = Visibility.Visible;

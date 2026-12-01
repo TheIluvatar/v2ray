@@ -51,7 +51,7 @@ public partial class App
             .BuildApp();
 
         base.OnStartup(e);
-        DesignTokens.Apply(false);
+        ThemeManager.Init();
 
         // Tun is automatic: whenever we're connected, every app goes through it (the app runs elevated).
         var cfg = ConfigState.Instance.Current;
@@ -67,6 +67,17 @@ public partial class App
         var mainWindow = (MainWindow)viewFor;
         mainWindow.Show();
         MainWindow = mainWindow;
+
+        var snap = Array.IndexOf(e.Args, "--ui-snapshots");
+        if (snap >= 0 && snap + 1 < e.Args.Length)
+        {
+            var dir = e.Args[snap + 1];
+            mainWindow.Dispatcher.InvokeAsync(async () =>
+            {
+                await UiSnapshot.RunAsync(dir, mainWindow);
+                Environment.Exit(0);
+            });
+        }
     }
 
     private void App_DispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)

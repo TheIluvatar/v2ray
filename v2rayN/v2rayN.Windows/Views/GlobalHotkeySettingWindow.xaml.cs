@@ -11,8 +11,6 @@ public partial class GlobalHotkeySettingWindow
     {
         InitializeComponent();
 
-        btnReset.Click += btnReset_Click;
-
         HotkeyManager.Instance.IsPause = true;
         Closing += (s, e) => HotkeyManager.Instance.IsPause = false;
 
@@ -21,7 +19,6 @@ public partial class GlobalHotkeySettingWindow
             this.BindCommand(ViewModel, vm => vm.SaveCmd, v => v.btnSave).DisposeWith(disposables);
             BindingData();
         });
-        WindowsUtils.SetDarkBorder(this, ConfigTextHandler.Config.UiItem.CurrentTheme);
 
         Init();
     }
@@ -30,9 +27,6 @@ public partial class GlobalHotkeySettingWindow
     {
         _textBoxKeyEventItem.Add(txtGlobalHotkey0);
         _textBoxKeyEventItem.Add(txtGlobalHotkey1);
-        _textBoxKeyEventItem.Add(txtGlobalHotkey2);
-        _textBoxKeyEventItem.Add(txtGlobalHotkey3);
-        _textBoxKeyEventItem.Add(txtGlobalHotkey4);
 
         for (var index = 0; index < _textBoxKeyEventItem.Count; index++)
         {
@@ -41,7 +35,7 @@ public partial class GlobalHotkeySettingWindow
             {
                 continue;
             }
-            txtBox.Tag = (EGlobalHotkey)index;
+            txtBox.DataContext = (EGlobalHotkey)index;
             txtBox.PreviewKeyDown += TxtGlobalHotkey_PreviewKeyDown;
         }
     }
@@ -58,7 +52,14 @@ public partial class GlobalHotkeySettingWindow
             return;
         }
 
-        var item = ViewModel.GetKeyEventItem((EGlobalHotkey)txtBox.Tag);
+        var item = ViewModel.GetKeyEventItem((EGlobalHotkey)txtBox.DataContext);
+        if (e.Key == Key.Back && Keyboard.Modifiers == ModifierKeys.None)
+        {
+            item.KeyCode = null;
+            item.Alt = item.Control = item.Shift = false;
+            txtBox.Text = string.Empty;
+            return;
+        }
         var modifierKeys = new[] { Key.LeftCtrl, Key.RightCtrl, Key.LeftShift, Key.RightShift, Key.LeftAlt, Key.RightAlt, Key.LWin, Key.RWin };
 
         item.KeyCode = (int)(e.Key == Key.System ? (modifierKeys.Contains(e.SystemKey) ? Key.None : e.SystemKey) : (modifierKeys.Contains(e.Key) ? Key.None : e.Key));
@@ -78,15 +79,9 @@ public partial class GlobalHotkeySettingWindow
                 continue;
             }
 
-            var item = ViewModel?.GetKeyEventItem((EGlobalHotkey)txtBox.Tag);
+            var item = ViewModel?.GetKeyEventItem((EGlobalHotkey)txtBox.DataContext);
             txtBox.Text = KeyEventItemToString(item);
         }
-    }
-
-    private void btnReset_Click(object sender, RoutedEventArgs e)
-    {
-        ViewModel?.ResetKeyEventItem();
-        BindingData();
     }
 
     private string KeyEventItemToString(KeyEventItem? item)

@@ -9,13 +9,7 @@ public partial class RoutingRuleSettingWindow
         Loaded += Window_Loaded;
         PreviewKeyDown += RoutingRuleSettingWindow_PreviewKeyDown;
         lstRules.SelectionChanged += lstRules_SelectionChanged;
-        lstRules.MouseDoubleClick += LstRules_MouseDoubleClick;
-        menuRuleSelectAll.Click += menuRuleSelectAll_Click;
-        btnBrowseCustomIcon.Click += btnBrowseCustomIcon_Click;
-        btnBrowseCustomRulesetPath4Singbox.Click += btnBrowseCustomRulesetPath4Singbox_Click;
 
-        cmbdomainStrategy.ItemsSource = Global.DomainStrategies.AppendEmpty();
-        cmbdomainStrategy4Singbox.ItemsSource = Global.DomainStrategies4Sbox;
 
         this.WhenActivated(disposables =>
         {
@@ -23,26 +17,15 @@ public partial class RoutingRuleSettingWindow
             this.Bind(ViewModel, vm => vm.SelectedSource, v => v.lstRules.SelectedItem).DisposeWith(disposables);
 
             this.Bind(ViewModel, vm => vm.SelectedRouting.Remarks, v => v.txtRemarks.Text).DisposeWith(disposables);
-            this.Bind(ViewModel, vm => vm.SelectedRouting.DomainStrategy, v => v.cmbdomainStrategy.Text).DisposeWith(disposables);
-            this.Bind(ViewModel, vm => vm.SelectedRouting.DomainStrategy4Singbox, v => v.cmbdomainStrategy4Singbox.Text).DisposeWith(disposables);
 
-            this.Bind(ViewModel, vm => vm.SelectedRouting.Url, v => v.txtUrl.Text).DisposeWith(disposables);
-            this.Bind(ViewModel, vm => vm.SelectedRouting.CustomIcon, v => v.txtCustomIcon.Text).DisposeWith(disposables);
-            this.Bind(ViewModel, vm => vm.SelectedRouting.CustomRulesetPath4Singbox, v => v.txtCustomRulesetPath4Singbox.Text).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.SelectedRouting.Sort, v => v.txtSort.Text).DisposeWith(disposables);
 
             this.BindCommand(ViewModel, vm => vm.RuleAddCmd, v => v.menuRuleAdd).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.ImportRulesFromFileCmd, v => v.menuImportRulesFromFile).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.ImportRulesFromClipboardCmd, v => v.menuImportRulesFromClipboard).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.ImportRulesFromUrlCmd, v => v.menuImportRulesFromUrl).DisposeWith(disposables);
 
-            this.BindCommand(ViewModel, vm => vm.RuleAddCmd, v => v.menuRuleAdd2).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.RuleRemoveCmd, v => v.menuRuleRemove).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.RuleExportSelectedCmd, v => v.menuRuleExportSelected).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.MoveTopCmd, v => v.menuMoveTop).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.MoveUpCmd, v => v.menuMoveUp).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.MoveDownCmd, v => v.menuMoveDown).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.MoveBottomCmd, v => v.menuMoveBottom).DisposeWith(disposables);
 
             this.BindCommand(ViewModel, vm => vm.SaveCmd, v => v.btnSave).DisposeWith(disposables);
 
@@ -76,11 +59,12 @@ public partial class RoutingRuleSettingWindow
                 interaction.SetOutput(fileName);
             }).DisposeWith(disposables);
         });
-        WindowsUtils.SetDarkBorder(this, ConfigTextHandler.Config.UiItem.CurrentTheme);
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        var name = ViewModel?.SelectedRouting?.Remarks;
+        txtTitle.Text = name.IsNullOrEmpty() ? "New rule set" : name;
         txtRemarks.Focus();
     }
 
@@ -138,40 +122,12 @@ public partial class RoutingRuleSettingWindow
         }
     }
 
-    private void LstRules_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    private void Row_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
         ViewModel?.RuleEditAsync(false);
     }
 
-    private void menuRuleSelectAll_Click(object sender, System.Windows.RoutedEventArgs e)
-    {
-        lstRules.SelectAll();
-    }
 
-    private void btnBrowseCustomIcon_Click(object sender, System.Windows.RoutedEventArgs e)
-    {
-        if (UI.OpenFileDialog(out var fileName,
-            "PNG,ICO|*.png;*.ico") != true)
-        {
-            return;
-        }
 
-        txtCustomIcon.Text = fileName;
-    }
 
-    private void btnBrowseCustomRulesetPath4Singbox_Click(object sender, RoutedEventArgs e)
-    {
-        if (UI.OpenFileDialog(out var fileName,
-              "Config|*.json|All|*.*") != true)
-        {
-            return;
-        }
-
-        txtCustomRulesetPath4Singbox.Text = fileName;
-    }
-
-    private void linkCustomRulesetPath4Singbox(object sender, RoutedEventArgs e)
-    {
-        ProcUtils.ProcessStart("https://github.com/2dust/v2rayCustomRoutingList/blob/master/singbox_custom_ruleset_example.json");
-    }
 }

@@ -351,6 +351,11 @@ public partial class MainWindowViewModel : MyReactiveObject
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .SubscribeAsync(async blProxy => await UpdateSubscriptionProcess("", blProxy));
 
+        AppEvents.UpdateAllSubscriptionsRequested
+            .AsObservable()
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .SubscribeAsync(async blProxy => await UpdateSubscriptionProcess("", blProxy));
+
         _ = Init();
     }
 

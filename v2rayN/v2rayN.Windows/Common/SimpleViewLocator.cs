@@ -1,4 +1,3 @@
-using v2rayN.ViewModels;
 using v2rayN.Views;
 
 namespace v2rayN.Common;
@@ -13,12 +12,7 @@ public class SimpleViewLocator : IViewLocator
         Register<AddGroupServerViewModel, AddGroupServerWindow>();
         Register<AddServer2ViewModel, AddServer2Window>();
         Register<AddServerViewModel, AddServerWindow>();
-        Register<BackupAndRestoreViewModel, BackupAndRestoreView>();
-        Register<CheckUpdateViewModel, CheckUpdateView>();
-        Register<ClashConnectionsViewModel, ClashConnectionsView>();
-        Register<ClashProxiesViewModel, ClashProxiesView>();
         Register<DNSSettingViewModel, DNSSettingWindow>();
-        Register<FullConfigTemplateViewModel, FullConfigTemplateWindow>();
         Register<GlobalHotkeySettingViewModel, GlobalHotkeySettingWindow>();
         Register<MainWindowViewModel, MainWindow>();
         Register<MsgViewModel, MsgView>();
@@ -31,7 +25,6 @@ public class SimpleViewLocator : IViewLocator
         Register<StatusBarViewModel, StatusBarView>();
         Register<SubEditViewModel, SubEditWindow>();
         Register<SubSettingViewModel, SubSettingWindow>();
-        Register<ThemeSettingViewModel, ThemeSettingView>();
     }
 
     public static SimpleViewLocator Instance => _instance.Value;
