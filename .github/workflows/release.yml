@@ -61,7 +61,7 @@ jobs:
           Copy-Item out/xray/geoip.dat,out/xray/geosite.dat "$pkg/bin/"
           Get-ChildItem out/sing_box -Recurse -File | Where-Object Name -in 'sing-box.exe','libcronet.dll','LICENSE' | Copy-Item -Destination "$pkg/bin/sing_box/"
           Copy-Item out/app/v2rayN.exe "$pkg/"
-          Copy-Item RELEASE_NOTES.md "$pkg/"
+          if (Test-Path RELEASE_NOTES.md) { Copy-Item RELEASE_NOTES.md "$pkg/" }
           Compress-Archive "out/pkg/v2rayN" "out/v2rayN-custom-${{ steps.ver.outputs.version }}.zip"
 
       - name: Publish release
