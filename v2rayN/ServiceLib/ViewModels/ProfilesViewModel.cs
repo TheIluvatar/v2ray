@@ -30,6 +30,7 @@ public partial class ProfilesViewModel : MyReactiveObject
     private readonly Dictionary<string, bool> _dicHeaderSort = new();
     private SpeedtestService? _speedtestService;
     private string? _pendingSelectIndexId;
+    private bool _selectFirstOnRefresh;
 
     #endregion private prop
 
@@ -382,7 +383,12 @@ public partial class ProfilesViewModel : MyReactiveObject
         if (lstModel?.Count > 0)
         {
             ProfileItemModel? selected = null;
-            if (!_pendingSelectIndexId.IsNullOrEmpty())
+            if (_selectFirstOnRefresh)
+            {
+                _selectFirstOnRefresh = false;
+                selected = lstModel.First();
+            }
+            else if (!_pendingSelectIndexId.IsNullOrEmpty())
             {
                 selected = lstModel.FirstOrDefault(t => t.IndexId == _pendingSelectIndexId);
                 _pendingSelectIndexId = null;
@@ -656,13 +662,12 @@ public partial class ProfilesViewModel : MyReactiveObject
             return;
         }
 
-        _dicHeaderSort.TryAdd(colName, true);
-        _dicHeaderSort.TryGetValue(colName, out var asc);
-        if (await ConfigDbHandler.SortServers(_config.SubIndexId, colName, asc) != 0)
+        // Always best first; after sorting, select the top row so the list stays at the top.
+        if (await ConfigDbHandler.SortServers(_config.SubIndexId, colName, true) != 0)
         {
             return;
         }
-        _dicHeaderSort[colName] = !asc;
+        _selectFirstOnRefresh = true;
         await RefreshServers();
     }
 

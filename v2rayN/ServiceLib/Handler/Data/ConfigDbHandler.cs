@@ -826,75 +826,36 @@ public static class ConfigDbHandler
 
         Enum.TryParse(colName, true, out EServerColName name);
 
-        if (asc)
+        // One order per column, best first: lowest delay, fastest download, A to Z.
+        // Failed and untested results always go last.
+        static string Key(string? v) => v.IsNullOrEmpty() ? "\uffff" : v;
+        lstProfile = name switch
         {
-            lstProfile = name switch
-            {
-                EServerColName.ConfigType => lstProfile.OrderBy(t => t.ConfigType).ToList(),
-                EServerColName.Remarks => lstProfile.OrderBy(t => t.Remarks).ToList(),
-                EServerColName.Address => lstProfile.OrderBy(t => t.Address).ToList(),
-                EServerColName.Port => lstProfile.OrderBy(t => t.Port).ToList(),
-                EServerColName.Network => lstProfile.OrderBy(t => t.Network).ToList(),
-                EServerColName.StreamSecurity => lstProfile.OrderBy(t => t.StreamSecurity).ToList(),
-                EServerColName.DelayVal => lstProfile.OrderBy(t => t.Delay).ToList(),
-                EServerColName.SpeedVal => lstProfile.OrderBy(t => t.Speed).ToList(),
-                EServerColName.IpInfo => lstProfile.OrderBy(t => t.IpInfo).ToList(),
-                EServerColName.SubRemarks => lstProfile.OrderBy(t => t.Subid).ToList(),
-                EServerColName.TodayDown => lstProfile.OrderBy(t => t.TodayDown).ToList(),
-                EServerColName.TodayUp => lstProfile.OrderBy(t => t.TodayUp).ToList(),
-                EServerColName.TotalDown => lstProfile.OrderBy(t => t.TotalDown).ToList(),
-                EServerColName.TotalUp => lstProfile.OrderBy(t => t.TotalUp).ToList(),
-                _ => lstProfile
-            };
-        }
-        else
-        {
-            lstProfile = name switch
-            {
-                EServerColName.ConfigType => lstProfile.OrderByDescending(t => t.ConfigType).ToList(),
-                EServerColName.Remarks => lstProfile.OrderByDescending(t => t.Remarks).ToList(),
-                EServerColName.Address => lstProfile.OrderByDescending(t => t.Address).ToList(),
-                EServerColName.Port => lstProfile.OrderByDescending(t => t.Port).ToList(),
-                EServerColName.Network => lstProfile.OrderByDescending(t => t.Network).ToList(),
-                EServerColName.StreamSecurity => lstProfile.OrderByDescending(t => t.StreamSecurity).ToList(),
-                EServerColName.DelayVal => lstProfile.OrderByDescending(t => t.Delay).ToList(),
-                EServerColName.SpeedVal => lstProfile.OrderByDescending(t => t.Speed).ToList(),
-                EServerColName.IpInfo => lstProfile.OrderByDescending(t => t.IpInfo).ToList(),
-                EServerColName.SubRemarks => lstProfile.OrderByDescending(t => t.Subid).ToList(),
-                EServerColName.TodayDown => lstProfile.OrderByDescending(t => t.TodayDown).ToList(),
-                EServerColName.TodayUp => lstProfile.OrderByDescending(t => t.TodayUp).ToList(),
-                EServerColName.TotalDown => lstProfile.OrderByDescending(t => t.TotalDown).ToList(),
-                EServerColName.TotalUp => lstProfile.OrderByDescending(t => t.TotalUp).ToList(),
-                _ => lstProfile
-            };
-        }
+            EServerColName.ConfigType => lstProfile.OrderBy(t => t.ConfigType.ToString(), StringComparer.OrdinalIgnoreCase).ToList(),
+            EServerColName.Remarks => lstProfile.OrderBy(t => Key(t.Remarks), StringComparer.OrdinalIgnoreCase).ToList(),
+            EServerColName.Address => lstProfile.OrderBy(t => Key(t.Address), StringComparer.OrdinalIgnoreCase).ToList(),
+            EServerColName.Port => lstProfile.OrderBy(t => t.Port).ToList(),
+            EServerColName.Network => lstProfile.OrderBy(t => Key(t.Network), StringComparer.OrdinalIgnoreCase).ToList(),
+            EServerColName.StreamSecurity => lstProfile.OrderBy(t => Key(t.StreamSecurity), StringComparer.OrdinalIgnoreCase).ToList(),
+            EServerColName.DelayVal => lstProfile
+                .OrderBy(t => t.Delay > 0 ? 0 : t.Delay == 0 ? 1 : 2)
+                .ThenBy(t => t.Delay > 0 ? t.Delay : int.MaxValue).ToList(),
+            EServerColName.SpeedVal => lstProfile
+                .OrderBy(t => t.Speed > 0 ? 0 : 1)
+                .ThenByDescending(t => t.Speed)
+                .ThenBy(t => t.Delay > 0 ? t.Delay : int.MaxValue).ToList(),
+            EServerColName.IpInfo => lstProfile.OrderBy(t => Key(t.IpInfo), StringComparer.OrdinalIgnoreCase).ToList(),
+            EServerColName.SubRemarks => lstProfile.OrderBy(t => Key(t.Subid), StringComparer.OrdinalIgnoreCase).ToList(),
+            EServerColName.TodayDown => lstProfile.OrderByDescending(t => t.TodayDown).ToList(),
+            EServerColName.TodayUp => lstProfile.OrderByDescending(t => t.TodayUp).ToList(),
+            EServerColName.TotalDown => lstProfile.OrderByDescending(t => t.TotalDown).ToList(),
+            EServerColName.TotalUp => lstProfile.OrderByDescending(t => t.TotalUp).ToList(),
+            _ => lstProfile
+        };
 
         for (var i = 0; i < lstProfile.Count; i++)
         {
             ProfileExManager.Instance.SetSort(lstProfile[i].IndexId, (i + 1) * 10);
-        }
-        switch (name)
-        {
-            case EServerColName.DelayVal:
-                {
-                    var maxSort = lstProfile.Max(t => t.Sort) + 10;
-                    foreach (var item in lstProfile.Where(item => item.Delay <= 0))
-                    {
-                        ProfileExManager.Instance.SetSort(item.IndexId, maxSort);
-                    }
-
-                    break;
-                }
-            case EServerColName.SpeedVal:
-                {
-                    var maxSort = lstProfile.Max(t => t.Sort) + 10;
-                    foreach (var item in lstProfile.Where(item => item.Speed <= 0))
-                    {
-                        ProfileExManager.Instance.SetSort(item.IndexId, maxSort);
-                    }
-
-                    break;
-                }
         }
 
         return 0;
