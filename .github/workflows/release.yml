@@ -75,7 +75,7 @@ jobs:
 
       - name: Keep build (ci branches only)
         if: steps.ver.outputs.publish != 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: V2Ray-ci
           path: out/V2Ray-*.zip
